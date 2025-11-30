@@ -44,3 +44,80 @@ button{
 .bt-secondary:hover {
     background-color: #f1f3f4;
 }
+
+/* 区切り線 */
+.log-separator {
+    margin: 15px 0;
+    border: 0;
+    border-top: 1px solid #eee;
+}
+
+/* 「最近の履歴」タイトル */
+.log-title {
+    text-align: left;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+/* ログ枠 */
+#log-container {
+    height: 150px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    padding: 5px;
+    background-color: #fafafa;
+    border-radius: 4px;
+    font-size: 11px;
+    text-align: left;
+}
+
+/* ログが空の時のメッセージ */
+.log-empty {
+    color: #999;
+    font-size: 11px;
+    padding: 5px;
+}
+
+/* 各ログアイテム */
+.log-item {
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+}
+
+/* 日付 */
+.log-date {
+    color: #888;
+    font-size: 10px;
+    margin-bottom: 2px;
+}
+
+/* ステータス色 */
+.log-status-success { color: green; font-weight: bold; }
+.log-status-fail { color: red; font-weight: bold; }
+
+/* ファイル名・リンク周り */
+.file-info {
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+.log-filename-text {
+    color: #888;
+}
+
+.log-link {
+    color: #4285F4;
+    text-decoration: none;
+    font-weight: bold;
+}
+.log-link:hover {
+    text-decoration: underline;
+}
+
+/* エラー詳細メッセージ */
+.log-error-detail {
+    color: #d93025;
+    margin-top: 2px;
+}
