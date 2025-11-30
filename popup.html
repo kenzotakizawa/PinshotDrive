@@ -7,9 +7,13 @@
 </head>
 <body>
     <h3>PinshotDrive</h3>
-    <button id="select-area" class="btn-primary">📷 範囲を選択する</button>
-    <button id="open-options" class="btn-secondary">⚙️ 設定・認証</button>
     
+    <div id="auth-section" class="auth-container">
+        <div class="auth-loading">認証状態を確認中...</div>
+    </div>
+
+    <button id="select-area" class="btn-primary" style="margin-top: 5px;">📷 範囲を選択する</button>
+
     <hr class="log-separator">
     <div class="log-title">最近の履歴</div>
     <div id="log-container">
