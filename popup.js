@@ -1,21 +1,30 @@
-// 「設定・認証」ボタンが押されたら、オプション画面を開く
-// 修正: decodeURIComponent, → document.
-// 修正: chrome.runtime, → chrome.runtime.
 document.getElementById('open-options').addEventListener('click', () => {
-    chrome.runtime.openOptionsPage();
+  chrome.runtime.openOptionsPage();
 });
 
-// 「範囲を選択する」ボタンが押されたら
 document.getElementById('select-area').addEventListener('click', async () => {
-    //現在のアクティブタブを取得
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  console.log("[Debug] 1. ボタンクリック検知");
 
-    //そのタブに範囲選択用のスクリプト(selector.js)を注入して実行させる
-    chrome.scripting.executeScript({
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    console.log("[Debug] 2. タブID取得完了:", tab.id);
+
+    // ガード処理: Chrome設定ページや空のタブでは実行しない
+    if (!tab.url || tab.url.startsWith("chrome://")) {
+        console.warn("[Debug] 実行不可ページです:", tab.url);
+        alert("このページでは実行できません。\nYahoo!やGoogleなどの通常のWebページで試してください。");
+        return;
+    }
+
+    // スクリプト注入
+    await chrome.scripting.executeScript({
         target: { tabId: tab.id },
         files: ['selector.js'], 
     });
+    console.log("[Debug] 3. selector.js 注入成功");
 
-    // ポップアップを閉じる
     window.close();
+  } catch (err) {
+    console.error("[Debug] エラー発生:", err);
+  }
 });

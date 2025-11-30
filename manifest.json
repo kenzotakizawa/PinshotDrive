@@ -7,7 +7,8 @@
         "identity",
         "storage",
         "scripting",
-        "offscreen"
+        "offscreen",
+        "activeTab"
     ],
     "oauth2": {
         "client_id": "882298533902-b6363h4fs12pdgs39ejfghhpdtb7n6ov.apps.googleusercontent.com",
@@ -18,12 +19,16 @@
     "background": {
         "service_worker": "background.js"
     },
+    "options_ui": {
+        "page": "option.html",
+        "open_in_tab": true
+    },
     "action": {
         "default_popup": "popup.html",
         "default_title": "PinshotDrive"
     },
     "commands": {
-        "take-screenshot": {
+        "take_screenshot": {
             "suggested_key": {
                 "default": "Ctrl+Shift+S"
             },

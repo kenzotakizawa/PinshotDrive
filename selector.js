@@ -1,3 +1,5 @@
+console.log("[Debug] 4. selector.js ロード完了"); // ★この行をファイルの最上部に追加
+
 (() => {
   // すでに選択オーバーレイが表示されている場合は何もしない（二重起動防止）
   if (document.getElementById('pd-overlay')) return;
