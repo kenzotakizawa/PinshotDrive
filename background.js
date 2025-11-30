@@ -1,78 +1,91 @@
 const APP_FOLDER_NAME = "PinshotDrive";
-const MAX_LOGS = 50; // ログ保存件数
+const MAX_LOGS = 50;
 
 // 処理を順番待ちさせるためのキュー
 let executionQueue = Promise.resolve();
 
-// 初期化
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.local.get(['uploadCount'], (result) => {
-    updateBadge(result.uploadCount || 0);
+// ★メモリ上でカウントを管理する変数（高速化の鍵）
+let memoryCount = 0;
+let isInitialized = false; // 初期化済みかどうかのフラグ
+
+// 起動時にストレージから最新カウントをメモリにロードする
+const initCount = () => {
+  return new Promise((resolve) => {
+    chrome.storage.local.get(['uploadCount'], (result) => {
+      memoryCount = result.uploadCount || 0;
+      updateBadge(memoryCount);
+      isInitialized = true;
+      resolve();
+    });
   });
-});
+};
+
+// 拡張機能が読み込まれたら初期化
+chrome.runtime.onInstalled.addListener(initCount);
+chrome.runtime.onStartup.addListener(initCount);
 
 function updateBadge(count) {
   chrome.action.setBadgeText({ text: count.toString() });
   chrome.action.setBadgeBackgroundColor({ color: '#4285F4' });
 }
 
-chrome.commands.onCommand.addListener((command) => {
+chrome.commands.onCommand.addListener(async (command) => {
   if (command === 'take_screenshot') {
-    captureAndUpload();
+    // まだ初期化できていなければ待つ
+    if (!isInitialized) await initCount();
+    
+    // ★ここが改善点！
+    // キューに入れる前に、メモリ上で即座にカウントアップしてバッジを変える
+    memoryCount++;
+    const currentTaskCount = memoryCount; // このタスク専用の番号を確保
+    
+    updateBadge(currentTaskCount); // 即時反映！(0.1秒以下)
+    
+    // 番号を確保した状態で、重い処理をキューに投げる
+    processQueue(currentTaskCount);
   }
 });
 
-// メイン処理（キューイング付き）
-async function captureAndUpload() {
-  // 前の処理が終わるのを待ってから実行
+// キュー処理（撮影〜アップロード）
+function processQueue(targetCount) {
   executionQueue = executionQueue.then(async () => {
-    let currentCount = 0;
-    
     try {
-      const data = await chrome.storage.local.get(['coords', 'uploadCount']);
+      // 1. 範囲設定の確認（ここだけは都度見る）
+      const data = await chrome.storage.local.get(['coords']);
       if (!data.coords) {
         alert('【PinshotDrive】範囲未設定です。アイコンから範囲を選択してください。');
         return;
       }
 
-      // 1. カウントアップ（楽観的更新）
-      const lastCount = data.uploadCount || 0;
-      currentCount = lastCount + 1;
-      
-      // バッジを即座に更新（青色）
-      chrome.action.setBadgeBackgroundColor({ color: '#4285F4' });
-      updateBadge(currentCount);
-      await chrome.storage.local.set({ uploadCount: currentCount });
+      console.log(`[Processing] No.${targetCount} 開始`);
 
-      console.log(`[Processing] No.${currentCount} 開始`);
+      // 2. カウントの確定保存（万が一の再起動対策）
+      await chrome.storage.local.set({ uploadCount: targetCount });
 
-      // 2. 撮影 & トリミング
+      // 3. 撮影 & トリミング
       const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: 'png' });
       const blob = await cropImage(dataUrl, data.coords);
       
-      // 3. アップロード & リンク取得
+      // 4. アップロード
       const folderId = await getOrCreateAppFolder();
-      const fileName = generateFileName(currentCount);
+      const fileName = generateFileName(targetCount);
       const uploadedFile = await uploadToDrive(blob, folderId, fileName);
       
-      console.log(`[Success] No.${currentCount} 完了`);
+      console.log(`[Success] No.${targetCount} 完了`);
 
-      // 4. 成功ログ保存 (リンク付き)
-      await saveLog(currentCount, fileName, '成功', null, uploadedFile.webViewLink);
+      // 5. 成功ログ保存
+      await saveLog(targetCount, fileName, '成功', null, uploadedFile.webViewLink);
 
     } catch (error) {
-      console.error(`[Error] No.${currentCount} 失敗:`, error);
+      console.error(`[Error] No.${targetCount} 失敗:`, error);
       
-      // エラー時はバッジを赤くする
       chrome.action.setBadgeBackgroundColor({ color: '#FF0000' });
       
-      // 失敗ログ保存 (リンクなし)
-      const errorFileName = generateFileName(currentCount);
-      await saveLog(currentCount, errorFileName, '失敗', error.message, null);
+      const errorFileName = generateFileName(targetCount);
+      await saveLog(targetCount, errorFileName, '失敗', error.message, null);
       
-      // 認証エラー時のアラート（★ここだけ変更しました★）
       if (error.message && (error.message.includes('Authorization') || error.message.includes('token'))) {
-        alert('【PinshotDrive】認証エラーです。\nアイコンをクリックし、ポップアップ内の「連携する」ボタンを押してください。');
+        alert('【PinshotDrive】認証エラーです。ポップアップから再連携してください。');
       }
     }
   });
@@ -93,7 +106,7 @@ async function saveLog(count, fileName, status, errorMsg, link) {
     link: link || null
   };
   
-  logs.unshift(newLog); // 先頭に追加
+  logs.unshift(newLog);
   if (logs.length > MAX_LOGS) logs = logs.slice(0, MAX_LOGS);
   
   await chrome.storage.local.set({ appLogs: logs });
@@ -107,7 +120,6 @@ async function uploadToDrive(blob, folderId, fileName) {
   form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
   form.append('file', blob);
 
-  // fieldsパラメータで webViewLink を要求
   const response = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
     method: 'POST',
     headers: new Headers({ 'Authorization': 'Bearer ' + token }),
