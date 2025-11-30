@@ -9,8 +9,8 @@
         "scripting",
         "offscreen"
     ],
-    "ouath2": {
-        "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "oauth2": {
+        "client_id": "882298533902-b6363h4fs12pdgs39ejfghhpdtb7n6ov.apps.googleusercontent.com",
         "scopes": [
             "https://www.googleapis.com/auth/drive.file"
         ]
