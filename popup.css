@@ -9,12 +9,12 @@ body {
 }
 
 h3 {
-    margin-bottom: 5px 0 15px 0;
+    margin: 5px 0 15px 0;
     color: #333;
 }
 
 /* ボタン共通スタイル */
-button{
+button {
     width: 100%;
     padding: 10px;
     margin-bottom: 10px;
@@ -25,99 +25,58 @@ button{
 }
 
 /* メインボタン(青) */
-.bt-primary {
+.btn-primary {
     background-color: #4285F4;
     color: white;
 }
-
-.bt-primary:hover {
+.btn-primary:hover {
     background-color: #3367d6;
 }
 
-/* サブボタン(グレー) */
-.bt-secondary {
-    background-color: #f8f9fa;
-    border: 1px solid #dadce0;
-    color: #3c4043;
-}
-
-.bt-secondary:hover {
+/* 認証エリア（新規追加） */
+.auth-container {
     background-color: #f1f3f4;
-}
-
-/* 区切り線 */
-.log-separator {
-    margin: 15px 0;
-    border: 0;
-    border-top: 1px solid #eee;
-}
-
-/* 「最近の履歴」タイトル */
-.log-title {
-    text-align: left;
-    font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 5px;
-    color: #555;
-}
-
-/* ログ枠 */
-#log-container {
-    height: 150px;
-    overflow-y: auto;
-    border: 1px solid #eee;
-    padding: 5px;
-    background-color: #fafafa;
+    padding: 10px;
     border-radius: 4px;
-    font-size: 11px;
-    text-align: left;
+    margin-bottom: 10px;
+    font-size: 12px;
 }
-
-/* ログが空の時のメッセージ */
-.log-empty {
-    color: #999;
-    font-size: 11px;
-    padding: 5px;
+.auth-loading { color: #666; }
+.auth-connected {
+    color: #188038; /* Green */
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
 }
+.auth-disconnected { color: #d93025; margin-bottom: 5px; }
 
-/* 各ログアイテム */
-.log-item {
-    padding: 6px 0;
-    border-bottom: 1px solid #eee;
+/* 連携ボタン（小さめ） */
+.btn-auth {
+    width: 100%;
+    padding: 6px;
+    background-color: #fff;
+    border: 1px solid #dadce0;
+    color: #4285F4;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
 }
+.btn-auth:hover { background-color: #f8f9fa; }
 
-/* 日付 */
-.log-date {
-    color: #888;
-    font-size: 10px;
-    margin-bottom: 2px;
-}
 
-/* ステータス色 */
+/* ログ関係のスタイル */
+.log-separator { margin: 15px 0; border: 0; border-top: 1px solid #eee; }
+.log-title { text-align: left; font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #555; }
+#log-container { height: 150px; overflow-y: auto; border: 1px solid #eee; padding: 5px; background-color: #fafafa; border-radius: 4px; font-size: 11px; text-align: left; }
+.log-empty { color: #999; font-size: 11px; padding: 5px; }
+.log-item { padding: 6px 0; border-bottom: 1px solid #eee; }
+.log-date { color: #888; font-size: 10px; margin-bottom: 2px; }
 .log-status-success { color: green; font-weight: bold; }
 .log-status-fail { color: red; font-weight: bold; }
-
-/* ファイル名・リンク周り */
-.file-info {
-    font-size: 10px;
-    margin-top: 2px;
-}
-
-.log-filename-text {
-    color: #888;
-}
-
-.log-link {
-    color: #4285F4;
-    text-decoration: none;
-    font-weight: bold;
-}
-.log-link:hover {
-    text-decoration: underline;
-}
-
-/* エラー詳細メッセージ */
-.log-error-detail {
-    color: #d93025;
-    margin-top: 2px;
-}
+.file-info { font-size: 10px; margin-top: 2px; }
+.log-filename-text { color: #888; }
+.log-link { color: #4285F4; text-decoration: none; font-weight: bold; }
+.log-link:hover { text-decoration: underline; }
+.log-error-detail { color: #d93025; margin-top: 2px; }

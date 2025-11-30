@@ -70,8 +70,9 @@ async function captureAndUpload() {
       const errorFileName = generateFileName(currentCount);
       await saveLog(currentCount, errorFileName, '失敗', error.message, null);
       
+      // 認証エラー時のアラート（★ここだけ変更しました★）
       if (error.message && (error.message.includes('Authorization') || error.message.includes('token'))) {
-        alert('保存に失敗しました：認証エラー。再連携してください。');
+        alert('【PinshotDrive】認証エラーです。\nアイコンをクリックし、ポップアップ内の「連携する」ボタンを押してください。');
       }
     }
   });
