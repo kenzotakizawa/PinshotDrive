@@ -8,7 +8,8 @@
         "storage",
         "scripting",
         "offscreen",
-        "activeTab"
+        "activeTab",
+        "unlimitedStorage"
     ],
     "oauth2": {
         "client_id": "882298533902-b6363h4fs12pdgs39ejfghhpdtb7n6ov.apps.googleusercontent.com",
