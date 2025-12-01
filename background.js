@@ -4,11 +4,13 @@ const MAX_LOGS = 50;
 // 処理を順番待ちさせるためのキュー
 let executionQueue = Promise.resolve();
 
-// ★メモリ上でカウントを管理する変数（高速化の鍵）
+// メモリ上でカウントを管理する変数
 let memoryCount = 0;
-let isInitialized = false; // 初期化済みかどうかのフラグ
+let isInitialized = false;
 
-// 起動時にストレージから最新カウントをメモリにロードする
+// ★追加: 待ち時間を作るための関数 (ミリ秒)
+const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 const initCount = () => {
   return new Promise((resolve) => {
     chrome.storage.local.get(['uploadCount'], (result) => {
@@ -20,7 +22,6 @@ const initCount = () => {
   });
 };
 
-// 拡張機能が読み込まれたら初期化
 chrome.runtime.onInstalled.addListener(initCount);
 chrome.runtime.onStartup.addListener(initCount);
 
@@ -31,38 +32,39 @@ function updateBadge(count) {
 
 chrome.commands.onCommand.addListener(async (command) => {
   if (command === 'take_screenshot') {
-    // まだ初期化できていなければ待つ
     if (!isInitialized) await initCount();
     
-    // ★ここが改善点！
-    // キューに入れる前に、メモリ上で即座にカウントアップしてバッジを変える
     memoryCount++;
-    const currentTaskCount = memoryCount; // このタスク専用の番号を確保
+    const currentTaskCount = memoryCount;
     
-    updateBadge(currentTaskCount); // 即時反映！(0.1秒以下)
+    // 楽観的更新
+    updateBadge(currentTaskCount);
     
-    // 番号を確保した状態で、重い処理をキューに投げる
     processQueue(currentTaskCount);
   }
 });
 
-// キュー処理（撮影〜アップロード）
 function processQueue(targetCount) {
   executionQueue = executionQueue.then(async () => {
     try {
-      // 1. 範囲設定の確認（ここだけは都度見る）
+      // 1. 設定確認
       const data = await chrome.storage.local.get(['coords']);
       if (!data.coords) {
-        alert('【PinshotDrive】範囲未設定です。アイコンから範囲を選択してください。');
+        alert('【PinshotDrive】範囲未設定です。');
         return;
       }
 
       console.log(`[Processing] No.${targetCount} 開始`);
 
-      // 2. カウントの確定保存（万が一の再起動対策）
+      // ★追加: API制限回避のため、強制的に500ミリ秒待機する
+      // これにより、どんなに連打しても秒間2回以下のペースになる
+      await wait(500);
+
+      // 2. カウント保存
       await chrome.storage.local.set({ uploadCount: targetCount });
 
       // 3. 撮影 & トリミング
+      // ※ここが制限(Quota)にかかっていた箇所
       const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: 'png' });
       const blob = await cropImage(dataUrl, data.coords);
       
@@ -73,7 +75,7 @@ function processQueue(targetCount) {
       
       console.log(`[Success] No.${targetCount} 完了`);
 
-      // 5. 成功ログ保存
+      // 5. ログ保存
       await saveLog(targetCount, fileName, '成功', null, uploadedFile.webViewLink);
 
     } catch (error) {
@@ -91,7 +93,7 @@ function processQueue(targetCount) {
   });
 }
 
-// --- ヘルパー関数群 ---
+// --- 以下、ヘルパー関数は変更なし ---
 
 async function saveLog(count, fileName, status, errorMsg, link) {
   const data = await chrome.storage.local.get(['appLogs']);
@@ -128,7 +130,7 @@ async function uploadToDrive(blob, folderId, fileName) {
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error('Upload failed: ' + errorText);
+    throw new Error(errorText);
   }
   return await response.json();
 }
