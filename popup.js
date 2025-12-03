@@ -99,3 +99,8 @@ async function loadLogs() {
         container.appendChild(item);
     });
 }
+
+// ヘルプボタンの処理 (追加)
+document.getElementById('open-help').addEventListener('click', () => {
+    chrome.tabs.create({ url: 'welcome.html' });
+});

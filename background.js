@@ -23,7 +23,14 @@ const initCount = () => {
 };
 
 chrome.runtime.onInstalled.addListener(initCount);
-chrome.runtime.onStartup.addListener(initCount);
+// インストール時だけウェルカムページを開く
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason === 'install') {
+    chrome.tabs.create({ url: 'welcome.html' });
+  }
+  // カウントの初期化も忘れずに行う
+  initCount();
+});
 
 function updateBadge(count) {
   chrome.action.setBadgeText({ text: count.toString() });
