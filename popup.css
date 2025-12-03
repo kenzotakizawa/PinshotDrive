@@ -80,3 +80,19 @@ button {
 .log-link { color: #4285F4; text-decoration: none; font-weight: bold; }
 .log-link:hover { text-decoration: underline; }
 .log-error-detail { color: #d93025; margin-top: 2px; }
+
+/* ヘルプリンクのスタイル */
+.help-container {
+    text-align: right;
+    margin-bottom: 5px;
+}
+
+.help-link {
+    font-size: 11px;
+    color: #4285F4;
+    text-decoration: none;
+}
+
+.help-link:hover {
+    text-decoration: underline;
+}

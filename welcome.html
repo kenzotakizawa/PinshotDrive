@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>PinshotDriveへようこそ！</title>
+    <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+    <div class="container">
+        <h1>📸 PinshotDrive へようこそ</h1>
+        <p>インストールありがとうございます！<br>PinshotDriveは、決まった範囲を爆速で記録し、Googleドライブへ自動保存するツールです。</p>
+
+        <h2>🚀 クイックスタートガイド</h2>
+        
+        <div class="step">
+            <div class="step-title"><span class="step-badge">1</span>Googleアカウントと連携</div>
+            <p>拡張機能のアイコンをクリックし、ポップアップ内の<strong>「Googleと連携する」</strong>ボタンを押して認証を許可してください。</p>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-badge">2</span>範囲を決める</div>
+            <p><strong>「📷 範囲を選択する」</strong>ボタンを押し、画面上で記録したいエリアをドラッグして囲みます。</p>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-badge">3</span>撮影する</div>
+            <p>ショートカットキーを押すと撮影されます。</p>
+            <p>Windows: <span class="key">Ctrl</span> + <span class="key">Shift</span> + <span class="key">S</span></p>
+            <p>Mac: <span class="key">Cmd</span> + <span class="key">Shift</span> + <span class="key">S</span></p>
+        </div>
+
+        <div class="warning-box">
+            <div class="warning-title">⚠️ 重要な注意点：連写時のタブ切り替え</div>
+            <p>本ツールは連続撮影に対応しており、ショートカットを連打してもバックグラウンドで順番に処理されます。</p>
+            <p>ただし、<strong>処理中（バッジの数字が増えている最中）に、同じウィンドウ内でタブを切り替えないでください。</strong></p>
+            <p>Chromeのセキュリティ制限により、裏に隠れたタブの撮影は失敗する可能性があります。</p>
+        </div>
+
+        <div class="faq-section">
+            <h2>❓ よくある質問とエラー</h2>
+            
+            <div class="faq-item">
+                <div class="faq-q">Q. 「認証エラー」と表示される</div>
+                <div class="faq-a">A. Googleの認証トークンが期限切れになっている可能性があります。ポップアップを開き、再度「連携する」ボタンを押してください。</div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-q">Q. 「範囲未設定」と表示される</div>
+                <div class="faq-a">A. まだ撮影範囲が決まっていません。アイコンをクリックして「📷 範囲を選択する」から設定してください。</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">Q. 画像が保存されていない（欠番がある）</div>
+                <div class="faq-a">A. 通信エラーや、処理中のタブ切り替えなどが原因で失敗した可能性があります。ポップアップ内の「履歴ログ」を確認してください（赤字で失敗理由が表示されます）。</div>
+            </div>
+        </div>
+
+        <a href="#" onclick="window.close()" class="btn">設定を始める</a>
+    </div>
+</body>
+</html>
