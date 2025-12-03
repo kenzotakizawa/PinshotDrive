@@ -8,7 +8,7 @@ let executionQueue = Promise.resolve();
 let memoryCount = 0;
 let isInitialized = false;
 
-// ★追加: 待ち時間を作るための関数 (ミリ秒)
+// 待ち時間を作るための関数 (ミリ秒)
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 const initCount = () => {
@@ -33,18 +33,27 @@ function updateBadge(count) {
 chrome.commands.onCommand.addListener(async (command) => {
   if (command === 'take_screenshot') {
     if (!isInitialized) await initCount();
+
+    // ★変更点1: ショートカットを押した瞬間のウィンドウを特定する
+    // lastFocusedWindow: true で、ユーザーが操作していたウィンドウを取得
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     
+    // まれにウィンドウが特定できない場合は処理しない
+    if (!tab) return;
+
     memoryCount++;
     const currentTaskCount = memoryCount;
     
     // 楽観的更新
     updateBadge(currentTaskCount);
     
-    processQueue(currentTaskCount);
+    // ★変更点2: 特定した windowId をキュー処理に渡す
+    processQueue(currentTaskCount, tab.windowId);
   }
 });
 
-function processQueue(targetCount) {
+// ★変更点3: 引数に targetWindowId を追加
+function processQueue(targetCount, targetWindowId) {
   executionQueue = executionQueue.then(async () => {
     try {
       // 1. 設定確認
@@ -54,18 +63,19 @@ function processQueue(targetCount) {
         return;
       }
 
-      console.log(`[Processing] No.${targetCount} 開始`);
+      console.log(`[Processing] No.${targetCount} 開始 (Window: ${targetWindowId})`);
 
-      // ★追加: API制限回避のため、強制的に500ミリ秒待機する
-      // これにより、どんなに連打しても秒間2回以下のペースになる
+      // API制限回避のための待機 (0.5秒)
       await wait(500);
 
       // 2. カウント保存
       await chrome.storage.local.set({ uploadCount: targetCount });
 
       // 3. 撮影 & トリミング
-      // ※ここが制限(Quota)にかかっていた箇所
-      const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: 'png' });
+      // ★変更点4: null ではなく、指定されたウィンドウIDを撮影する
+      // これにより、待機中にユーザーが別のウィンドウに移動してもエラーにならない
+      const dataUrl = await chrome.tabs.captureVisibleTab(targetWindowId, { format: 'png' });
+      
       const blob = await cropImage(dataUrl, data.coords);
       
       // 4. アップロード
@@ -93,7 +103,7 @@ function processQueue(targetCount) {
   });
 }
 
-// --- 以下、ヘルパー関数は変更なし ---
+// --- ヘルパー関数群（変更なし） ---
 
 async function saveLog(count, fileName, status, errorMsg, link) {
   const data = await chrome.storage.local.get(['appLogs']);
