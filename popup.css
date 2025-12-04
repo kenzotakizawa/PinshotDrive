@@ -120,3 +120,9 @@ button {
     color: #333;
     border-color: #ccc;
 }
+
+/* 進行中のステータス色（オレンジ） */
+.log-status-processing {
+    color: #fbbc04; /* Google Yellow */
+    font-weight: bold;
+}

@@ -104,7 +104,17 @@ async function loadLogs() {
         const item = document.createElement('div');
         item.className = 'log-item';
         
-        const statusClass = log.status === '成功' ? 'log-status-success' : 'log-status-fail';
+        // ★変更: ステータスに応じたクラス分け
+        let statusClass;
+        if (log.status === '成功') {
+            statusClass = 'log-status-success';
+        } else if (log.status === '失敗') {
+            statusClass = 'log-status-fail';
+        } else {
+            // それ以外（待機中、撮影中、送信中など）は進行中カラー
+            statusClass = 'log-status-processing';
+        }
+
         const errorDetail = log.error ? `<div class="log-error-detail">${log.error}</div>` : '';
         let fileDisplay;
         if (log.link) {
