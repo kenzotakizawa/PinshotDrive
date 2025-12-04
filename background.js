@@ -8,12 +8,11 @@ let executionQueue = Promise.resolve();
 let memoryCount = 0;
 let isInitialized = false;
 
-// 現在処理中のタスク数（これが1以上なら処理中とみなす）
+// 現在処理中のタスク数
 let processingCounter = 0;
-// 処理対象のウィンドウIDを記録
 let activeWindowId = null;
 
-// 待ち時間を作るための関数 (ミリ秒)
+// 待ち時間を作るための関数
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 const initCount = () => {
@@ -42,14 +41,12 @@ function updateBadge(count) {
   chrome.action.setBadgeBackgroundColor({ color: '#4285F4' });
 }
 
-// タブ切り替え監視リスナー
+// タブ切り替え監視（警告通知）
 chrome.tabs.onActivated.addListener((activeInfo) => {
-  // 処理中(counter > 0) かつ、処理対象のウィンドウ内でタブが変わった場合
   if (processingCounter > 0 && activeInfo.windowId === activeWindowId) {
-    // 通知を表示
     chrome.notifications.create({
       type: 'basic',
-      iconUrl: 'icons/icon128.png', // アイコン画像のパス
+      iconUrl: 'icons/icon128.png',
       title: '⚠️ 撮影処理中です！',
       message: 'タブを切り替えると、間違った画面が保存される可能性があります。元のタブに戻してください。',
       priority: 2
@@ -57,85 +54,81 @@ chrome.tabs.onActivated.addListener((activeInfo) => {
   }
 });
 
+// ショートカット検知
 chrome.commands.onCommand.addListener(async (command) => {
   if (command === 'take_screenshot') {
     if (!isInitialized) await initCount();
 
-    // ショートカットを押した瞬間のウィンドウを特定する
     const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    
-    // まれにウィンドウが特定できない場合は処理しない
     if (!tab) return;
 
     memoryCount++;
-    
-    // 処理中カウントを増やす
     processingCounter++;
     activeWindowId = tab.windowId;
 
     const currentTaskCount = memoryCount;
-    
-    // 楽観的更新
     updateBadge(currentTaskCount);
     
-    // 特定した windowId をキュー処理に渡す
     processQueue(currentTaskCount, tab.windowId);
   }
 });
 
+// キュー処理
 function processQueue(targetCount, targetWindowId) {
   executionQueue = executionQueue.then(async () => {
+    // ファイル名を先に決めておく
+    const fileName = generateFileName(targetCount);
+
     try {
-      // 1. 設定確認
       const data = await chrome.storage.local.get(['coords']);
       if (!data.coords) {
         alert('【PinshotDrive】範囲未設定です。');
+        processingCounter--;
         return;
       }
 
-      console.log(`[Processing] No.${targetCount} 開始 (Window: ${targetWindowId})`);
+      console.log(`[Processing] No.${targetCount} 開始`);
 
-      // API制限回避のための待機 (0.5秒)
+      // 待機中
+      await saveLog(targetCount, fileName, '待機中');
       await wait(500);
 
-      // 2. カウント保存
+      // 撮影中
+      await saveLog(targetCount, fileName, '撮影中');
       await chrome.storage.local.set({ uploadCount: targetCount });
-
-      // 3. 撮影 & トリミング
-      // 指定されたウィンドウIDを撮影する
       const dataUrl = await chrome.tabs.captureVisibleTab(targetWindowId, { format: 'png' });
       
+      // 加工中
+      await saveLog(targetCount, fileName, '加工中');
       const blob = await cropImage(dataUrl, data.coords);
       
-      // 4. アップロード
+      // 送信中
+      await saveLog(targetCount, fileName, '送信中');
       const folderId = await getOrCreateAppFolder();
-      const fileName = generateFileName(targetCount);
       const uploadedFile = await uploadToDrive(blob, folderId, fileName);
       
       console.log(`[Success] No.${targetCount} 完了`);
 
-      // 5. ログ保存
+      // 成功（リンク付き）
       await saveLog(targetCount, fileName, '成功', null, uploadedFile.webViewLink);
 
     } catch (error) {
       console.error(`[Error] No.${targetCount} 失敗:`, error);
       
       chrome.action.setBadgeBackgroundColor({ color: '#FF0000' });
-      
-      const errorFileName = generateFileName(targetCount);
-      await saveLog(targetCount, errorFileName, '失敗', error.message, null);
+      await saveLog(targetCount, fileName, '失敗', error.message, null);
       
       if (error.message && (error.message.includes('Authorization') || error.message.includes('token'))) {
         alert('【PinshotDrive】認証エラーです。ポップアップから再連携してください。');
       }
     } finally {
-      // 処理が終わったらカウントを減らす
       processingCounter--;
     }
   });
 }
 
-// ★追加: ストレージの変更を監視して、メモリ変数を同期する
+// ★★★ ここが復活させた同期処理です ★★★
+// ストレージの変更を監視して、メモリ変数を同期する
 chrome.storage.onChanged.addListener((changes, namespace) => {
   if (namespace === 'local' && changes.uploadCount) {
     const newValue = changes.uploadCount.newValue;
@@ -143,14 +136,19 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
     memoryCount = newValue;
     // 念のためバッジも更新
     updateBadge(memoryCount);
+    console.log(`[System] カウントがリセットされました: ${newValue}`);
   }
 });
+// ★★★★★★★★★★★★★★★★★★★★★★★
 
 // --- ヘルパー関数群 ---
 
 async function saveLog(count, fileName, status, errorMsg, link) {
   const data = await chrome.storage.local.get(['appLogs']);
   let logs = data.appLogs || [];
+  
+  // 既存のログを探して更新、なければ追加
+  const index = logs.findIndex(log => log.count === count);
   
   const newLog = {
     time: new Date().toLocaleString(),
@@ -161,7 +159,12 @@ async function saveLog(count, fileName, status, errorMsg, link) {
     link: link || null
   };
   
-  logs.unshift(newLog);
+  if (index !== -1) {
+    logs[index] = newLog;
+  } else {
+    logs.unshift(newLog);
+  }
+
   if (logs.length > MAX_LOGS) logs = logs.slice(0, MAX_LOGS);
   
   await chrome.storage.local.set({ appLogs: logs });
@@ -170,17 +173,14 @@ async function saveLog(count, fileName, status, errorMsg, link) {
 async function uploadToDrive(blob, folderId, fileName) {
   const token = await getAuthToken();
   const metadata = { name: fileName, parents: [folderId] };
-
   const form = new FormData();
   form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
   form.append('file', blob);
-
   const response = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
     method: 'POST',
     headers: new Headers({ 'Authorization': 'Bearer ' + token }),
     body: form
   });
-
   if (!response.ok) {
     const errorText = await response.text();
     throw new Error(errorText);
@@ -191,14 +191,12 @@ async function uploadToDrive(blob, folderId, fileName) {
 async function getOrCreateAppFolder() {
   const storage = await chrome.storage.local.get(['cachedFolderId']);
   if (storage.cachedFolderId) return storage.cachedFolderId;
-
   const token = await getAuthToken();
   const q = `mimeType='application/vnd.google-apps.folder' and name='${APP_FOLDER_NAME}' and trashed=false`;
   const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}`, {
     headers: { 'Authorization': `Bearer ${token}` }
   });
   const searchData = await searchRes.json();
-
   let folderId;
   if (searchData.files && searchData.files.length > 0) {
     folderId = searchData.files[0].id;
