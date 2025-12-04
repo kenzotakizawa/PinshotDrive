@@ -69,6 +69,28 @@ document.getElementById('select-area').addEventListener('click', async () => {
     } catch (err) { console.error(err); }
 });
 
+// ヘルプボタンの処理
+document.getElementById('open-help').addEventListener('click', () => {
+    chrome.tabs.create({ url: 'welcome.html' });
+});
+
+// ★追加: カウントリセット処理
+document.getElementById('reset-count').addEventListener('click', async () => {
+    // 誤操作防止の確認ダイアログ
+    if (!confirm('撮影枚数のカウントを 0 にリセットしますか？\n（Googleドライブのファイルは削除されません）')) {
+        return;
+    }
+
+    // カウントを0に設定
+    await chrome.storage.local.set({ uploadCount: 0 });
+    
+    // バッジの表示も0に更新
+    chrome.action.setBadgeText({ text: '0' });
+    chrome.action.setBadgeBackgroundColor({ color: '#4285F4' }); // 色も青に戻す
+
+    alert('カウントをリセットしました。次回は No.001 から始まります。');
+});
+
 // ログ読み込み処理
 async function loadLogs() {
     const container = document.getElementById('log-container');
@@ -99,8 +121,3 @@ async function loadLogs() {
         container.appendChild(item);
     });
 }
-
-// ヘルプボタンの処理 (追加)
-document.getElementById('open-help').addEventListener('click', () => {
-    chrome.tabs.create({ url: 'welcome.html' });
-});
