@@ -1,18 +1,12 @@
 const APP_FOLDER_NAME = "PinshotDrive";
 const MAX_LOGS = 50;
 
-// 処理を順番待ちさせるためのキュー
 let executionQueue = Promise.resolve();
-
-// メモリ上でカウントを管理する変数
 let memoryCount = 0;
 let isInitialized = false;
-
-// 現在処理中のタスク数
 let processingCounter = 0;
 let activeWindowId = null;
 
-// 待ち時間を作るための関数
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 const initCount = () => {
@@ -26,7 +20,6 @@ const initCount = () => {
   });
 };
 
-// インストール時だけウェルカムページを開く
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') {
     chrome.tabs.create({ url: 'welcome.html' });
@@ -41,7 +34,6 @@ function updateBadge(count) {
   chrome.action.setBadgeBackgroundColor({ color: '#4285F4' });
 }
 
-// タブ切り替え監視（警告通知）
 chrome.tabs.onActivated.addListener((activeInfo) => {
   if (processingCounter > 0 && activeInfo.windowId === activeWindowId) {
     chrome.notifications.create({
@@ -54,7 +46,6 @@ chrome.tabs.onActivated.addListener((activeInfo) => {
   }
 });
 
-// ショートカット検知
 chrome.commands.onCommand.addListener(async (command) => {
   if (command === 'take_screenshot') {
     if (!isInitialized) await initCount();
@@ -69,14 +60,16 @@ chrome.commands.onCommand.addListener(async (command) => {
     const currentTaskCount = memoryCount;
     updateBadge(currentTaskCount);
     
+    // ★追加: 処理開始前に「待機中」ログを即作成する
+    const initialFileName = generateFileName(currentTaskCount);
+    saveLog(currentTaskCount, initialFileName, '待機中').catch(console.error);
+    
     processQueue(currentTaskCount, tab.windowId);
   }
 });
 
-// キュー処理
 function processQueue(targetCount, targetWindowId) {
   executionQueue = executionQueue.then(async () => {
-    // ファイル名を先に決めておく
     const fileName = generateFileName(targetCount);
 
     try {
@@ -89,27 +82,27 @@ function processQueue(targetCount, targetWindowId) {
 
       console.log(`[Processing] No.${targetCount} 開始`);
 
-      // 待機中
+      // ★ステップ1: 待機
       await saveLog(targetCount, fileName, '待機中');
       await wait(500);
 
-      // 撮影中
+      // ★ステップ2: 撮影中
       await saveLog(targetCount, fileName, '撮影中');
       await chrome.storage.local.set({ uploadCount: targetCount });
       const dataUrl = await chrome.tabs.captureVisibleTab(targetWindowId, { format: 'png' });
       
-      // 加工中
+      // ★ステップ3: 加工中
       await saveLog(targetCount, fileName, '加工中');
       const blob = await cropImage(dataUrl, data.coords);
       
-      // 送信中
+      // ★ステップ4: 送信中
       await saveLog(targetCount, fileName, '送信中');
       const folderId = await getOrCreateAppFolder();
       const uploadedFile = await uploadToDrive(blob, folderId, fileName);
       
       console.log(`[Success] No.${targetCount} 完了`);
 
-      // 成功（リンク付き）
+      // ★ステップ5: 成功 (リンク付き)
       await saveLog(targetCount, fileName, '成功', null, uploadedFile.webViewLink);
 
     } catch (error) {
@@ -127,27 +120,23 @@ function processQueue(targetCount, targetWindowId) {
   });
 }
 
-// ★★★ ここが復活させた同期処理です ★★★
-// ストレージの変更を監視して、メモリ変数を同期する
+// ストレージの変更を監視して、メモリ変数を同期する (前回の修正を維持)
 chrome.storage.onChanged.addListener((changes, namespace) => {
   if (namespace === 'local' && changes.uploadCount) {
     const newValue = changes.uploadCount.newValue;
-    // メモリ上のカウントを新しい値（リセット時は0）に同期
     memoryCount = newValue;
-    // 念のためバッジも更新
     updateBadge(memoryCount);
-    console.log(`[System] カウントがリセットされました: ${newValue}`);
   }
 });
-// ★★★★★★★★★★★★★★★★★★★★★★★
 
 // --- ヘルパー関数群 ---
 
+// ★修正: 既存ログがあれば更新するロジック
 async function saveLog(count, fileName, status, errorMsg, link) {
   const data = await chrome.storage.local.get(['appLogs']);
   let logs = data.appLogs || [];
   
-  // 既存のログを探して更新、なければ追加
+  // 同じカウント番号のログを探す
   const index = logs.findIndex(log => log.count === count);
   
   const newLog = {
@@ -160,8 +149,10 @@ async function saveLog(count, fileName, status, errorMsg, link) {
   };
   
   if (index !== -1) {
+    // あれば更新（上書き）
     logs[index] = newLog;
   } else {
+    // なければ新規追加
     logs.unshift(newLog);
   }
 
