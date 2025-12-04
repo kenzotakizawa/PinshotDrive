@@ -8,6 +8,11 @@ let executionQueue = Promise.resolve();
 let memoryCount = 0;
 let isInitialized = false;
 
+// 現在処理中のタスク数（これが1以上なら処理中とみなす）
+let processingCounter = 0;
+// 処理対象のウィンドウIDを記録
+let activeWindowId = null;
+
 // 待ち時間を作るための関数 (ミリ秒)
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -22,44 +27,62 @@ const initCount = () => {
   });
 };
 
-chrome.runtime.onInstalled.addListener(initCount);
 // インストール時だけウェルカムページを開く
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') {
     chrome.tabs.create({ url: 'welcome.html' });
   }
-  // カウントの初期化も忘れずに行う
   initCount();
 });
+
+chrome.runtime.onStartup.addListener(initCount);
 
 function updateBadge(count) {
   chrome.action.setBadgeText({ text: count.toString() });
   chrome.action.setBadgeBackgroundColor({ color: '#4285F4' });
 }
 
+// タブ切り替え監視リスナー
+chrome.tabs.onActivated.addListener((activeInfo) => {
+  // 処理中(counter > 0) かつ、処理対象のウィンドウ内でタブが変わった場合
+  if (processingCounter > 0 && activeInfo.windowId === activeWindowId) {
+    // 通知を表示
+    chrome.notifications.create({
+      type: 'basic',
+      iconUrl: 'icons/icon128.png', // アイコン画像のパス
+      title: '⚠️ 撮影処理中です！',
+      message: 'タブを切り替えると、間違った画面が保存される可能性があります。元のタブに戻してください。',
+      priority: 2
+    });
+  }
+});
+
 chrome.commands.onCommand.addListener(async (command) => {
   if (command === 'take_screenshot') {
     if (!isInitialized) await initCount();
 
-    // ★変更点1: ショートカットを押した瞬間のウィンドウを特定する
-    // lastFocusedWindow: true で、ユーザーが操作していたウィンドウを取得
+    // ショートカットを押した瞬間のウィンドウを特定する
     const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     
     // まれにウィンドウが特定できない場合は処理しない
     if (!tab) return;
 
     memoryCount++;
+    
+    // 処理中カウントを増やす
+    processingCounter++;
+    activeWindowId = tab.windowId;
+
     const currentTaskCount = memoryCount;
     
     // 楽観的更新
     updateBadge(currentTaskCount);
     
-    // ★変更点2: 特定した windowId をキュー処理に渡す
+    // 特定した windowId をキュー処理に渡す
     processQueue(currentTaskCount, tab.windowId);
   }
 });
 
-// ★変更点3: 引数に targetWindowId を追加
 function processQueue(targetCount, targetWindowId) {
   executionQueue = executionQueue.then(async () => {
     try {
@@ -79,8 +102,7 @@ function processQueue(targetCount, targetWindowId) {
       await chrome.storage.local.set({ uploadCount: targetCount });
 
       // 3. 撮影 & トリミング
-      // ★変更点4: null ではなく、指定されたウィンドウIDを撮影する
-      // これにより、待機中にユーザーが別のウィンドウに移動してもエラーにならない
+      // 指定されたウィンドウIDを撮影する
       const dataUrl = await chrome.tabs.captureVisibleTab(targetWindowId, { format: 'png' });
       
       const blob = await cropImage(dataUrl, data.coords);
@@ -106,11 +128,25 @@ function processQueue(targetCount, targetWindowId) {
       if (error.message && (error.message.includes('Authorization') || error.message.includes('token'))) {
         alert('【PinshotDrive】認証エラーです。ポップアップから再連携してください。');
       }
+    } finally {
+      // 処理が終わったらカウントを減らす
+      processingCounter--;
     }
   });
 }
 
-// --- ヘルパー関数群（変更なし） ---
+// ★追加: ストレージの変更を監視して、メモリ変数を同期する
+chrome.storage.onChanged.addListener((changes, namespace) => {
+  if (namespace === 'local' && changes.uploadCount) {
+    const newValue = changes.uploadCount.newValue;
+    // メモリ上のカウントを新しい値（リセット時は0）に同期
+    memoryCount = newValue;
+    // 念のためバッジも更新
+    updateBadge(memoryCount);
+  }
+});
+
+// --- ヘルパー関数群 ---
 
 async function saveLog(count, fileName, status, errorMsg, link) {
   const data = await chrome.storage.local.get(['appLogs']);
