@@ -1,8 +1,8 @@
 {
     "name": "PinshotDrive",
-    "version": "1.3",
+    "version": "1.4",
     "manifest_version": 3,
-    "description": "任意の固定領域でスクリーンショット撮ウィし、Googleドライブに自動保存します。",
+    "description": "任意の固定領域でスクリーンショット撮影し、Googleドライブに自動保存します。",
     "permissions": [
         "identity",
         "storage",
