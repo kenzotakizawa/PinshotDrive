@@ -126,3 +126,20 @@ button {
     color: #fbbc04; /* Google Yellow */
     font-weight: bold;
 }
+
+/* 連携解除ボタン（赤系/控えめ） */
+.btn-logout {
+    width: auto;
+    padding: 4px 8px;
+    margin-top: 8px;
+    background-color: transparent;
+    border: 1px solid #f8d7da;
+    color: #d93025;
+    font-size: 10px;
+    font-weight: normal;
+    border-radius: 4px;
+}
+.btn-logout:hover {
+    background-color: #fce8e6;
+    border-color: #f5c2c7;
+}

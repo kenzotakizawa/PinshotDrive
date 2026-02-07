@@ -40,7 +40,7 @@ console.log("[Debug] 4. selector.js ロード完了"); // ★この行をファ�
     isDragging = true;
     startX = e.clientX;
     startY = e.clientY;
-    
+
     // ボックスを表示開始
     box.style.display = 'block';
     updateBox(e.clientX, e.clientY);
@@ -58,7 +58,7 @@ console.log("[Debug] 4. selector.js ロード完了"); // ★この行をファ�
     const height = Math.abs(currentY - startY);
     const left = Math.min(currentX, startX);
     const top = Math.min(currentY, startY);
-    
+
     Object.assign(box.style, {
       width: width + 'px',
       height: height + 'px',
@@ -70,19 +70,16 @@ console.log("[Debug] 4. selector.js ロード完了"); // ★この行をファ�
   // マウスボタンが離されたとき（選択完了・確定）
   const onMouseUp = () => {
     isDragging = false;
-    
+
     // 最終的なボックスの位置情報を取得
     const rect = box.getBoundingClientRect();
-    
-    // Retinaディスプレイ対応：CSS上のピクセル数と実際のピクセル数の比率を取得
-    const scale = window.devicePixelRatio || 1;
-    
-    // 保存する座標データ（実際に切り抜くピクセル数に変換）
+
+    // 保存する座標データ（CSSピクセル単位で保存し、撮影時に動的にスケールする）
     const coords = {
-      x: Math.round(rect.left * scale),
-      y: Math.round(rect.top * scale),
-      w: Math.round(rect.width * scale),
-      h: Math.round(rect.height * scale)
+      x: Math.round(rect.left),
+      y: Math.round(rect.top),
+      w: Math.round(rect.width),
+      h: Math.round(rect.height)
     };
 
     // 極端に小さい範囲（クリックミスなど）でなければ保存
@@ -106,7 +103,7 @@ console.log("[Debug] 4. selector.js ロード完了"); // ★この行をファ�
   overlay.addEventListener('mousedown', onMouseDown);
   overlay.addEventListener('mousemove', onMouseMove);
   overlay.addEventListener('mouseup', onMouseUp);
-  
+
   // Escキーが押されたらキャンセル
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') cleanup();

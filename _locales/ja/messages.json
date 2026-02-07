@@ -1,0 +1,138 @@
+{
+    "appName": {
+        "message": "PinshotDrive",
+        "description": "拡張機能名"
+    },
+    "appDesc": {
+        "message": "任意の固定領域でスクリーンショット撮影し、Googleドライブに自動保存します。",
+        "description": "拡張機能の説明"
+    },
+    "commandTakeScreenshot": {
+        "message": "撮影してアップロード",
+        "description": "コマンドのショート説明"
+    },
+    "btnSelectArea": {
+        "message": "📷 範囲を選択する",
+        "description": "範囲選択ボタン"
+    },
+    "btnResetArea": {
+        "message": "設定をリセットする",
+        "description": "リセットボタン"
+    },
+    "authLoading": {
+        "message": "認証を確認中...",
+        "description": "認証確認中メッセージ"
+    },
+    "authDisconnected": {
+        "message": "⚠️ Googleドライブ未連携",
+        "description": "未ログイン時メッセージ"
+    },
+    "btnLinkGoogle": {
+        "message": "Googleと連携する",
+        "description": "連携ボタン"
+    },
+    "authConnected": {
+        "message": "Googleドライブ連携済み",
+        "description": "ログイン済みメッセージ"
+    },
+    "btnLogout": {
+        "message": "連携を解除する",
+        "description": "ログアウトボタン"
+    },
+    "logoutConfirm": {
+        "message": "Googleドライブとの連携を解除しますか？",
+        "description": "ログアウト確認ダイアログ"
+    },
+    "logoutLoading": {
+        "message": "連携を解除しています...",
+        "description": "解除中メッセージ"
+    },
+    "logTitle": {
+        "message": "最新の履歴",
+        "description": "ログタイトルの見出し"
+    },
+    "logEmpty": {
+        "message": "履歴はありません",
+        "description": "ログが空の時のメッセージ"
+    },
+    "helpLink": {
+        "message": "使い方はこちら (?)",
+        "description": "ヘルプリンク"
+    },
+    "captureFailedNotify": {
+        "message": "撮影に失敗しました。このページでは撮影できません。",
+        "description": "撮影失敗時の通知"
+    },
+    "uploadSuccess": {
+        "message": "成功",
+        "description": "成功時のステータス"
+    },
+    "uploadFailed": {
+        "message": "失敗",
+        "description": "失敗時のステータス"
+    },
+    "uploadProcessing": {
+        "message": "処理中...",
+        "description": "処理中のステータス"
+    },
+    "notAvailablePage": {
+        "message": "このページでは撮影できません。",
+        "description": "撮影不可時のアラート"
+    },
+    "resetConfirm": {
+        "message": "撮影枚数のカウントを 0 にリセットしますか？\n（Googleドライブのファイルは削除されません）",
+        "description": "リセット確認"
+    },
+    "resetComplete": {
+        "message": "カウントをリセットしました。次回は No.001 から始まります。",
+        "description": "リセット完了アラート"
+    },
+    "statusSuccess": {
+        "message": "成功",
+        "description": "ログステータス成功"
+    },
+    "statusFail": {
+        "message": "失敗",
+        "description": "ログステータス失敗"
+    },
+    "statusWaiting": {
+        "message": "待機中",
+        "description": "ログステータス待機中"
+    },
+    "statusCapturing": {
+        "message": "撮影中",
+        "description": "ログステータス撮影中"
+    },
+    "statusProcessing": {
+        "message": "加工中",
+        "description": "ログステータス加工中"
+    },
+    "statusUploading": {
+        "message": "送信中",
+        "description": "ログステータス送信中"
+    },
+    "notifyTabSwitchTitle": {
+        "message": "⚠️ 撮影処理中です！",
+        "description": "タブ切り替え警告のタイトル"
+    },
+    "notifyTabSwitchMessage": {
+        "message": "タブを切り替えると、間違った画面が保存される可能性があります。元のタブに戻してください。",
+        "description": "タブ切り替え警告のメッセージ"
+    },
+    "notifyCaptureFailedTitle": {
+        "message": "⚠️ 撮影失敗",
+        "description": "撮影失敗時のタイトル"
+    },
+    "notifyCaptureFailedMessage": {
+        "message": "このページは撮影できません（Chromeの設定画面など）。",
+        "description": "撮影失敗時のメッセージ"
+    },
+    "alertRangeNotSet": {
+        "message": "[PinshotDrive] 範囲未設定です。",
+        "description": "範囲未設定時のアラート"
+    },
+    "alertAuthError": {
+        "message": "[PinshotDrive] 認証エラーです。ポップアップから再連携してください。",
+        "description": "認証エラー時のアラート"
+    }
+}

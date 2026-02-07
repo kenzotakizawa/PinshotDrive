@@ -1,0 +1,138 @@
+{
+    "appName": {
+        "message": "PinshotDrive",
+        "description": "Extension name"
+    },
+    "appDesc": {
+        "message": "Capture screenshots of a fixed area and save them to Google Drive automatically.",
+        "description": "Extension description"
+    },
+    "commandTakeScreenshot": {
+        "message": "Capture and Upload",
+        "description": "Short description for the capture command"
+    },
+    "btnSelectArea": {
+        "message": "📷 Select Area",
+        "description": "Button to select the capture area"
+    },
+    "btnResetArea": {
+        "message": "Reset Settings",
+        "description": "Button to reset coordinates"
+    },
+    "authLoading": {
+        "message": "Checking authentication...",
+        "description": "Loading message for auth"
+    },
+    "authDisconnected": {
+        "message": "⚠️ Google Drive not linked",
+        "description": "Message when not authenticated"
+    },
+    "btnLinkGoogle": {
+        "message": "Link with Google",
+        "description": "Button to link google account"
+    },
+    "authConnected": {
+        "message": "Linked with Google Drive",
+        "description": "Message when authenticated"
+    },
+    "btnLogout": {
+        "message": "Disconnect",
+        "description": "Button to logout"
+    },
+    "logoutConfirm": {
+        "message": "Disconnect from Google Drive?",
+        "description": "Confirmation prompt for logout"
+    },
+    "logoutLoading": {
+        "message": "Disconnecting...",
+        "description": "Loading message for logout"
+    },
+    "logTitle": {
+        "message": "History",
+        "description": "Title for log section"
+    },
+    "logEmpty": {
+        "message": "No history",
+        "description": "Message when logs are empty"
+    },
+    "helpLink": {
+        "message": "How to use (?)",
+        "description": "Link to help page"
+    },
+    "captureFailedNotify": {
+        "message": "Capture failed. This page is not supported.",
+        "description": "Notification message when capture fails"
+    },
+    "uploadSuccess": {
+        "message": "Success",
+        "description": "Status text for success"
+    },
+    "uploadFailed": {
+        "message": "Fail",
+        "description": "Status text for failure"
+    },
+    "uploadProcessing": {
+        "message": "Processing...",
+        "description": "Status text for processing"
+    },
+    "notAvailablePage": {
+        "message": "Capture is not available on this page.",
+        "description": "Alert when capture is not possible"
+    },
+    "resetConfirm": {
+        "message": "Reset capture count to 0?\n(Files in Google Drive will not be deleted)",
+        "description": "Confirmation for reset"
+    },
+    "resetComplete": {
+        "message": "Count reset. Next one will be No.001.",
+        "description": "Alert after reset"
+    },
+    "statusSuccess": {
+        "message": "Success",
+        "description": "Log status success"
+    },
+    "statusFail": {
+        "message": "Fail",
+        "description": "Log status fail"
+    },
+    "statusWaiting": {
+        "message": "Waiting",
+        "description": "Log status waiting"
+    },
+    "statusCapturing": {
+        "message": "Capturing",
+        "description": "Log status capturing"
+    },
+    "statusProcessing": {
+        "message": "Processing",
+        "description": "Log status processing"
+    },
+    "statusUploading": {
+        "message": "Uploading",
+        "description": "Log status uploading"
+    },
+    "notifyTabSwitchTitle": {
+        "message": "⚠️ Processing...",
+        "description": "Title for tab switch warning"
+    },
+    "notifyTabSwitchMessage": {
+        "message": "Switching tabs might lead to incorrect capture. Please stay on the original tab.",
+        "description": "Message for tab switch warning"
+    },
+    "notifyCaptureFailedTitle": {
+        "message": "⚠️ Capture Failed",
+        "description": "Title for capture error"
+    },
+    "notifyCaptureFailedMessage": {
+        "message": "This page cannot be captured (e.g., system pages).",
+        "description": "Message for capture error"
+    },
+    "alertRangeNotSet": {
+        "message": "[PinshotDrive] Crop area is not set.",
+        "description": "Alert when coords are missing"
+    },
+    "alertAuthError": {
+        "message": "[PinshotDrive] Auth error. Please re-link from the popup.",
+        "description": "Alert for auth error"
+    }
+}

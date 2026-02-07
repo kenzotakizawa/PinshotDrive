@@ -1,8 +1,16 @@
 {
-    "name": "PinshotDrive",
-    "version": "1.4",
+    "key": "-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArI7+XtL5v/jOuS9aN10x
+pp1IzhRXlnXnDzyM3iT2lw03pnDulJJuQ/kl8my6deN+U7uaflL1biTVcQ07WiDq
+0nUwP4Y43ReLv3rTQGxqGd53ufEpnzXUhlmB9CCJZFrDXvQXY20I2uotLRi5DMNa
+Ibw1OR0YHA+CACJb4bDGI8cG38syHoHSzoLNWmzk6oMaKzApvUR36ju5dHfyLAos
+lANqYexjQ77RuRG5UCXCGYwfkpa31ycftMzvZ3wUuaS3bY9ZsMRcsP18SV+AMljq
+XSezThqjF51zxoUxltWbDjaQzGjtFGiINaIF9Piu6qh3V2goikYekrmAuzrHnyQs
+EwIDAQAB
+-----END PUBLIC KEY-----","name": "__MSG_appName__","version": "1.5",
     "manifest_version": 3,
-    "description": "任意の固定領域でスクリーンショット撮影し、Googleドライブに自動保存します。",
+    "default_locale": "ja",
+    "description": "__MSG_appDesc__",
     "permissions": [
         "identity",
         "storage",
@@ -10,7 +18,12 @@
         "offscreen",
         "activeTab",
         "unlimitedStorage",
-        "notifications"
+        "notifications",
+        "alarms"
+    ],
+    "host_permissions": [
+        "https://*/*",
+        "http://*/*"
     ],
     "oauth2": {
         "client_id": "882298533902-b6363h4fs12pdgs39ejfghhpdtb7n6ov.apps.googleusercontent.com",
@@ -23,14 +36,14 @@
     },
     "action": {
         "default_popup": "popup.html",
-        "default_title": "PinshotDrive"
+        "default_title": "__MSG_appName__"
     },
     "commands": {
         "take_screenshot": {
             "suggested_key": {
                 "default": "Ctrl+Shift+S"
             },
-            "description": "撮影してアップロード"
+            "description": "__MSG_commandTakeScreenshot__"
         }
     },
     "icons": {

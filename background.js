@@ -39,8 +39,8 @@ chrome.tabs.onActivated.addListener((activeInfo) => {
     chrome.notifications.create({
       type: 'basic',
       iconUrl: 'icons/icon128.png',
-      title: '⚠️ 撮影処理中です！',
-      message: 'タブを切り替えると、間違った画面が保存される可能性があります。元のタブに戻してください。',
+      title: chrome.i18n.getMessage('notifyTabSwitchTitle'),
+      message: chrome.i18n.getMessage('notifyTabSwitchMessage'),
       priority: 2
     });
   }
@@ -54,28 +54,53 @@ chrome.commands.onCommand.addListener(async (command) => {
     if (!tab) return;
 
     memoryCount++;
-    processingCounter++;
     activeWindowId = tab.windowId;
 
     const currentTaskCount = memoryCount;
     updateBadge(currentTaskCount);
-    
-    // ★追加: 処理開始前に「待機中」ログを即作成する
-    const initialFileName = generateFileName(currentTaskCount);
-    saveLog(currentTaskCount, initialFileName, '待機中').catch(console.error);
-    
-    processQueue(currentTaskCount, tab.windowId);
+
+    // ★改善: この瞬間の画面を即座に撮る（権限があるうちに）
+    try {
+      // ズレ防止: 現在のタブの解像度/ズーム倍率を取得
+      const results = await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: () => window.devicePixelRatio || 1
+      });
+      const currentScale = results[0].result;
+
+      const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
+
+      // 最初は「待機中」ログを作成
+      const initialFileName = generateFileName(currentTaskCount);
+      await saveLog(currentTaskCount, initialFileName, chrome.i18n.getMessage('statusWaiting'));
+
+      // カウンター管理と生存対策（アラーム開始）
+      processingCounter++;
+      startHeartbeat();
+
+      // 画像データとスケールを持ってキューに並ぶ
+      processQueue(currentTaskCount, dataUrl, currentScale);
+    } catch (error) {
+      console.error('Capture failed:', error);
+      chrome.notifications.create({
+        type: 'basic',
+        iconUrl: 'icons/icon128.png',
+        title: chrome.i18n.getMessage('notifyCaptureFailedTitle'),
+        message: chrome.i18n.getMessage('notifyCaptureFailedMessage')
+      });
+      processingCounter--;
+    }
   }
 });
 
-function processQueue(targetCount, targetWindowId) {
+function processQueue(targetCount, dataUrl, currentScale) {
   executionQueue = executionQueue.then(async () => {
     const fileName = generateFileName(targetCount);
 
     try {
       const data = await chrome.storage.local.get(['coords']);
       if (!data.coords) {
-        alert('【PinshotDrive】範囲未設定です。');
+        alert(chrome.i18n.getMessage('alertRangeNotSet'));
         processingCounter--;
         return;
       }
@@ -83,42 +108,72 @@ function processQueue(targetCount, targetWindowId) {
       console.log(`[Processing] No.${targetCount} 開始`);
 
       // ★ステップ1: 待機
-      await saveLog(targetCount, fileName, '待機中');
+      await saveLog(targetCount, fileName, chrome.i18n.getMessage('statusWaiting'));
       await wait(500);
 
-      // ★ステップ2: 撮影中
-      await saveLog(targetCount, fileName, '撮影中');
+      // ★ステップ2: 撮影（済みデータを使用）
+      await saveLog(targetCount, fileName, chrome.i18n.getMessage('statusCapturing'));
       await chrome.storage.local.set({ uploadCount: targetCount });
-      const dataUrl = await chrome.tabs.captureVisibleTab(targetWindowId, { format: 'png' });
-      
-      // ★ステップ3: 加工中
-      await saveLog(targetCount, fileName, '加工中');
-      const blob = await cropImage(dataUrl, data.coords);
-      
+      // すでに onCommand で撮っておいた dataUrl を使うので、ここでは撮影しない
+
+      // ★ステップ3: 加工（最新のスケールを使用して座標を計算）
+      await saveLog(targetCount, fileName, chrome.i18n.getMessage('statusProcessing'));
+
+      // 座標を現在のスケールに合わせて調整
+      const scaledCoords = {
+        x: data.coords.x * currentScale,
+        y: data.coords.y * currentScale,
+        w: data.coords.w * currentScale,
+        h: data.coords.h * currentScale
+      };
+
+      const blob = await cropImage(dataUrl, scaledCoords);
+
       // ★ステップ4: 送信中
-      await saveLog(targetCount, fileName, '送信中');
+      await saveLog(targetCount, fileName, chrome.i18n.getMessage('statusUploading'));
       const folderId = await getOrCreateAppFolder();
       const uploadedFile = await uploadToDrive(blob, folderId, fileName);
-      
+
       console.log(`[Success] No.${targetCount} 完了`);
 
       // ★ステップ5: 成功 (リンク付き)
-      await saveLog(targetCount, fileName, '成功', null, uploadedFile.webViewLink);
+      await saveLog(targetCount, fileName, chrome.i18n.getMessage('statusSuccess'), null, uploadedFile.webViewLink);
 
     } catch (error) {
       console.error(`[Error] No.${targetCount} 失敗:`, error);
-      
+
       chrome.action.setBadgeBackgroundColor({ color: '#FF0000' });
-      await saveLog(targetCount, fileName, '失敗', error.message, null);
-      
+      await saveLog(targetCount, fileName, chrome.i18n.getMessage('statusFail'), error.message, null);
+
       if (error.message && (error.message.includes('Authorization') || error.message.includes('token'))) {
-        alert('【PinshotDrive】認証エラーです。ポップアップから再連携してください。');
+        alert(chrome.i18n.getMessage('alertAuthError'));
       }
     } finally {
       processingCounter--;
+      if (processingCounter <= 0) {
+        stopHeartbeat();
+      }
     }
   });
 }
+
+// --- Service Worker 生存対策用のアラーム ---
+function startHeartbeat() {
+  chrome.alarms.create('heartbeat', { periodInMinutes: 0.5 });
+  console.log('[System] Service Worker Heartbeat 開始');
+}
+
+function stopHeartbeat() {
+  chrome.alarms.clear('heartbeat');
+  console.log('[System] Service Worker Heartbeat 終了');
+}
+
+// アラーム発生時に何もしない（存在自体が生存に繋がる）
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === 'heartbeat') {
+    console.log('[System] Heartbeat pulse...');
+  }
+});
 
 // ストレージの変更を監視して、メモリ変数を同期する (前回の修正を維持)
 chrome.storage.onChanged.addListener((changes, namespace) => {
@@ -135,10 +190,10 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
 async function saveLog(count, fileName, status, errorMsg, link) {
   const data = await chrome.storage.local.get(['appLogs']);
   let logs = data.appLogs || [];
-  
+
   // 同じカウント番号のログを探す
   const index = logs.findIndex(log => log.count === count);
-  
+
   const newLog = {
     time: new Date().toLocaleString(),
     count: count,
@@ -147,7 +202,7 @@ async function saveLog(count, fileName, status, errorMsg, link) {
     error: errorMsg || '',
     link: link || null
   };
-  
+
   if (index !== -1) {
     // あれば更新（上書き）
     logs[index] = newLog;
@@ -157,7 +212,7 @@ async function saveLog(count, fileName, status, errorMsg, link) {
   }
 
   if (logs.length > MAX_LOGS) logs = logs.slice(0, MAX_LOGS);
-  
+
   await chrome.storage.local.set({ appLogs: logs });
 }
 
@@ -222,8 +277,8 @@ function getAuthToken() {
     chrome.identity.getAuthToken({ interactive: false }, (token) => {
       if (chrome.runtime.lastError || !token) {
         chrome.identity.getAuthToken({ interactive: true }, (token) => {
-           if (chrome.runtime.lastError) reject(chrome.runtime.lastError);
-           else resolve(token);
+          if (chrome.runtime.lastError) reject(chrome.runtime.lastError);
+          else resolve(token);
         });
       } else { resolve(token); }
     });
