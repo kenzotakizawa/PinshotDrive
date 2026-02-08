@@ -134,5 +134,73 @@
     "alertAuthError": {
         "message": "[PinshotDrive] Auth error. Please re-link from the popup.",
         "description": "Alert for auth error"
+    },
+    "optionsTitle": {
+        "message": "PinshotDrive Settings",
+        "description": "Title of options page"
+    },
+    "lblFileNameFormat": {
+        "message": "File Name Format",
+        "description": "Label for file name format input"
+    },
+    "descFileNameFormat": {
+        "message": "You can customize the file name using variables. Extension (.png) is automatic.",
+        "description": "Description for file name format"
+    },
+    "lblAvailableVariables": {
+        "message": "Available Variables:",
+        "description": "Label for variables list"
+    },
+    "lblPreview": {
+        "message": "Preview:",
+        "description": "Label for preview"
+    },
+    "btnSave": {
+        "message": "Save",
+        "description": "Save button"
+    },
+    "msgSaved": {
+        "message": "Saved!",
+        "description": "Saved message"
+    },
+    "lblShortcuts": {
+        "message": "Keyboard Shortcuts",
+        "description": "Label for shortcuts section"
+    },
+    "descShortcuts": {
+        "message": "To change the shortcut key, please visit the Chrome extensions shortcut settings page.",
+        "description": "Description for shortcuts"
+    },
+    "btnOpenShortcuts": {
+        "message": "Open Shortcut Settings",
+        "description": "Button to open shortcuts page"
+    },
+    "commandUndoUpload": {
+        "message": "Undo Last Upload",
+        "description": "Command description for undo"
+    },
+    "notifyUndoTitle": {
+        "message": "Upload Undone",
+        "description": "Title for undo notification"
+    },
+    "notifyUndoMessage": {
+        "message": "The last uploaded file has been moved to trash.",
+        "description": "Message for undo notification"
+    },
+    "alertUndoNoFile": {
+        "message": "No file to undo.",
+        "description": "Alert when no file to undo"
+    },
+    "alertUndoFailed": {
+        "message": "Undo failed: ",
+        "description": "Alert when undo failed"
+    },
+    "statusUndo": {
+        "message": "Undone",
+        "description": "Log status for undo"
+    },
+    "btnUndo": {
+        "message": "Undo Upload",
+        "description": "Button for undo"
     }
 }

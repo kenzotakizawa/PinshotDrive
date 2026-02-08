@@ -134,5 +134,73 @@
     "alertAuthError": {
         "message": "[PinshotDrive] 認証エラーです。ポップアップから再連携してください。",
         "description": "認証エラー時のアラート"
+    },
+    "optionsTitle": {
+        "message": "PinshotDrive 設定",
+        "description": "Title of options page"
+    },
+    "lblFileNameFormat": {
+        "message": "ファイル名の形式",
+        "description": "Label for file name format input"
+    },
+    "descFileNameFormat": {
+        "message": "変数を使ってファイル名をカスタマイズできます。拡張子 (.png) は自動で付与されます。",
+        "description": "Description for file name format"
+    },
+    "lblAvailableVariables": {
+        "message": "使用可能な変数:",
+        "description": "Label for variables list"
+    },
+    "lblPreview": {
+        "message": "プレビュー:",
+        "description": "Label for preview"
+    },
+    "btnSave": {
+        "message": "保存",
+        "description": "Save button"
+    },
+    "msgSaved": {
+        "message": "保存しました！",
+        "description": "Saved message"
+    },
+    "lblShortcuts": {
+        "message": "ショートカットキーの設定",
+        "description": "Label for shortcuts section"
+    },
+    "descShortcuts": {
+        "message": "ショートカットキーを変更するには、Chrome拡張機能のショートカット設定ページへ移動してください。",
+        "description": "Description for shortcuts"
+    },
+    "btnOpenShortcuts": {
+        "message": "ショートカット設定を開く",
+        "description": "Button to open shortcuts page"
+    },
+    "commandUndoUpload": {
+        "message": "直前のアップロードを取り消す",
+        "description": "Command description for undo"
+    },
+    "notifyUndoTitle": {
+        "message": "アップロードを取り消しました",
+        "description": "Title for undo notification"
+    },
+    "notifyUndoMessage": {
+        "message": "直前のファイルをゴミ箱に移動しました。",
+        "description": "Message for undo notification"
+    },
+    "alertUndoNoFile": {
+        "message": "取り消せるファイルがありません。",
+        "description": "Alert when no file to undo"
+    },
+    "alertUndoFailed": {
+        "message": "取り消しに失敗しました: ",
+        "description": "Alert when undo failed"
+    },
+    "statusUndo": {
+        "message": "取り消し済",
+        "description": "Log status for undo"
+    },
+    "btnUndo": {
+        "message": "直前を取り消す",
+        "description": "Button for undo"
     }
 }

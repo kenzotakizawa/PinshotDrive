@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title data-i18n="optionsTitle">PinshotDrive Settings</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            max-width: 600px;
+        }
+
+        h1 {
+            font-size: 1.5em;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 10px;
+        }
+
+        .setting-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+
+        .description {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .variables {
+            margin-top: 10px;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .variable-item {
+            display: inline-block;
+            margin-right: 10px;
+
+            code {
+                background: #eee;
+                padding: 2px 4px;
+                border-radius: 3px;
+            }
+        }
+
+        .preview {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #4285F4;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #4285F4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #357ae8;
+        }
+
+        .status {
+            margin-left: 10px;
+            color: green;
+            display: none;
+        }
+
+        /* Shortcut link section */
+        .shortcut-section {
+            margin-top: 30px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        .btn-secondary {
+            background-color: #f1f3f4;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e8eaed;
+        }
+    </style>
+</head>
+
+<body>
+    <h1 data-i18n="optionsTitle">PinshotDrive Settings</h1>
+
+    <div class="setting-group">
+        <label data-i18n="lblFileNameFormat">File Name Format</label>
+        <input type="text" id="filename-format" placeholder="{year}{month}{day}_{url}.png">
+        <div class="description" data-i18n="descFileNameFormat">
+            You can customize the file name using variables. Extension (.png) is automatic.
+        </div>
+        <div class="variables">
+            <div data-i18n="lblAvailableVariables">Available Variables:</div>
+            <div class="variable-item"><code>{year}</code></div>
+            <div class="variable-item"><code>{month}</code></div>
+            <div class="variable-item"><code>{day}</code></div>
+            <div class="variable-item"><code>{hour}</code></div>
+            <div class="variable-item"><code>{minute}</code></div>
+            <div class="variable-item"><code>{second}</code></div>
+            <div class="variable-item"><code>{url}</code></div>
+            <div class="variable-item"><code>{title}</code></div>
+            <div class="variable-item"><code>{count}</code></div>
+        </div>
+        <div class="preview">
+            <span data-i18n="lblPreview">Preview:</span> <span id="preview-text"></span>
+        </div>
+    </div>
+
+    <button id="save" data-i18n="btnSave">Save</button>
+    <span id="status" class="status" data-i18n="msgSaved">Saved!</span>
+
+    <div class="shortcut-section">
+        <h2 data-i18n="lblShortcuts">Keyboard Shortcuts</h2>
+        <p data-i18n="descShortcuts">To change the shortcut key, please visit the Chrome extensions shortcut settings
+            page.</p>
+        <button id="open-shortcuts" class="btn-secondary" data-i18n="btnOpenShortcuts">Open Shortcut Settings</button>
+    </div>
+
+    <script src="options.js"></script>
+</body>
+
+</html>

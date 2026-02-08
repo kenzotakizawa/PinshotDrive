@@ -38,12 +38,19 @@ EwIDAQAB
         "default_popup": "popup.html",
         "default_title": "__MSG_appName__"
     },
+    "options_page": "options.html",
     "commands": {
         "take_screenshot": {
             "suggested_key": {
                 "default": "Ctrl+Shift+S"
             },
             "description": "__MSG_commandTakeScreenshot__"
+        },
+        "undo_upload": {
+            "suggested_key": {
+                "default": "Alt+Z"
+            },
+            "description": "__MSG_commandUndoUpload__"
         }
     },
     "icons": {

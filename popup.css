@@ -10,10 +10,26 @@ body {
 
 h3 {
     margin: 5px 0 15px 0;
-    color: #333;
+    color: white;
 }
 
-/* ボタン共通スタイル */
+.btn-undo {
+    background-color: #f1f3f4;
+    color: #333;
+    border: 1px solid #ccc;
+    font-size: 11px;
+    padding: 6px;
+    width: auto;
+    min-width: 120px;
+    margin: 5px auto;
+    display: block;
+}
+
+.btn-undo:hover {
+    background-color: #e8eaed;
+}
+
+/* ログアウト、リセットボタン */
 button {
     width: 100%;
     padding: 10px;
@@ -29,6 +45,7 @@ button {
     background-color: #4285F4;
     color: white;
 }
+
 .btn-primary:hover {
     background-color: #3367d6;
 }
@@ -41,16 +58,25 @@ button {
     margin-bottom: 10px;
     font-size: 12px;
 }
-.auth-loading { color: #666; }
+
+.auth-loading {
+    color: #666;
+}
+
 .auth-connected {
-    color: #188038; /* Green */
+    color: #188038;
+    /* Green */
     font-weight: bold;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
 }
-.auth-disconnected { color: #d93025; margin-bottom: 5px; }
+
+.auth-disconnected {
+    color: #d93025;
+    margin-bottom: 5px;
+}
 
 /* 連携ボタン（小さめ） */
 .btn-auth {
@@ -63,23 +89,88 @@ button {
     cursor: pointer;
     font-weight: bold;
 }
-.btn-auth:hover { background-color: #f8f9fa; }
+
+.btn-auth:hover {
+    background-color: #f8f9fa;
+}
 
 
 /* ログ関係のスタイル */
-.log-separator { margin: 15px 0; border: 0; border-top: 1px solid #eee; }
-.log-title { text-align: left; font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #555; }
-#log-container { height: 150px; overflow-y: auto; border: 1px solid #eee; padding: 5px; background-color: #fafafa; border-radius: 4px; font-size: 11px; text-align: left; }
-.log-empty { color: #999; font-size: 11px; padding: 5px; }
-.log-item { padding: 6px 0; border-bottom: 1px solid #eee; }
-.log-date { color: #888; font-size: 10px; margin-bottom: 2px; }
-.log-status-success { color: green; font-weight: bold; }
-.log-status-fail { color: red; font-weight: bold; }
-.file-info { font-size: 10px; margin-top: 2px; }
-.log-filename-text { color: #888; }
-.log-link { color: #4285F4; text-decoration: none; font-weight: bold; }
-.log-link:hover { text-decoration: underline; }
-.log-error-detail { color: #d93025; margin-top: 2px; }
+.log-separator {
+    margin: 15px 0;
+    border: 0;
+    border-top: 1px solid #eee;
+}
+
+.log-title {
+    text-align: left;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+#log-container {
+    height: 150px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    padding: 5px;
+    background-color: #fafafa;
+    border-radius: 4px;
+    font-size: 11px;
+    text-align: left;
+}
+
+.log-empty {
+    color: #999;
+    font-size: 11px;
+    padding: 5px;
+}
+
+.log-item {
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.log-date {
+    color: #888;
+    font-size: 10px;
+    margin-bottom: 2px;
+}
+
+.log-status-success {
+    color: green;
+    font-weight: bold;
+}
+
+.log-status-fail {
+    color: red;
+    font-weight: bold;
+}
+
+.file-info {
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+.log-filename-text {
+    color: #888;
+}
+
+.log-link {
+    color: #4285F4;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.log-link:hover {
+    text-decoration: underline;
+}
+
+.log-error-detail {
+    color: #d93025;
+    margin-top: 2px;
+}
 
 /* ヘルプリンクのスタイル */
 .help-container {
@@ -111,7 +202,8 @@ button {
     color: #666;
     font-size: 10px;
     padding: 5px;
-    width: auto; /* 全幅にしない */
+    width: auto;
+    /* 全幅にしない */
     display: inline-block;
 }
 
@@ -123,7 +215,8 @@ button {
 
 /* 進行中のステータス色（オレンジ） */
 .log-status-processing {
-    color: #fbbc04; /* Google Yellow */
+    color: #fbbc04;
+    /* Google Yellow */
     font-weight: bold;
 }
 
@@ -139,6 +232,7 @@ button {
     font-weight: normal;
     border-radius: 4px;
 }
+
 .btn-logout:hover {
     background-color: #fce8e6;
     border-color: #f5c2c7;

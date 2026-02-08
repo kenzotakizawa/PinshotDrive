@@ -6,13 +6,16 @@ let memoryCount = 0;
 let isInitialized = false;
 let processingCounter = 0;
 let activeWindowId = null;
+let fileNameFormat = '{count}_{year}{month}{day}_{hour}{minute}{second}'; // デフォルト
+let lastUploadedFileId = null; // Undo用
 
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 const initCount = () => {
   return new Promise((resolve) => {
-    chrome.storage.local.get(['uploadCount'], (result) => {
+    chrome.storage.local.get(['uploadCount', 'fileNameFormat'], (result) => {
       memoryCount = result.uploadCount || 0;
+      if (result.fileNameFormat) fileNameFormat = result.fileNameFormat;
       updateBadge(memoryCount);
       isInitialized = true;
       resolve();
@@ -70,8 +73,10 @@ chrome.commands.onCommand.addListener(async (command) => {
 
       const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
 
+      const pageInfo = { title: tab.title, url: tab.url };
+
       // 最初は「待機中」ログを作成
-      const initialFileName = generateFileName(currentTaskCount);
+      const initialFileName = generateFileName(currentTaskCount, pageInfo);
       await saveLog(currentTaskCount, initialFileName, chrome.i18n.getMessage('statusWaiting'));
 
       // カウンター管理と生存対策（アラーム開始）
@@ -79,7 +84,7 @@ chrome.commands.onCommand.addListener(async (command) => {
       startHeartbeat();
 
       // 画像データとスケールを持ってキューに並ぶ
-      processQueue(currentTaskCount, dataUrl, currentScale);
+      processQueue(currentTaskCount, dataUrl, currentScale, pageInfo);
     } catch (error) {
       console.error('Capture failed:', error);
       chrome.notifications.create({
@@ -91,11 +96,87 @@ chrome.commands.onCommand.addListener(async (command) => {
       processingCounter--;
     }
   }
+
+  // Undoコマンド
+  if (command === 'undo_upload') {
+    await performUndo();
+  }
 });
 
-function processQueue(targetCount, dataUrl, currentScale) {
+// ポップアップからのメッセージ受信
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === 'UNDO_UPLOAD') {
+    performUndo().then(() => {
+      sendResponse({ success: true });
+    }).catch((e) => {
+      sendResponse({ success: false, error: e.message });
+    });
+    return true;
+  }
+  if (message.type === 'DELETE_FILE') {
+    deleteFile(message.fileId, message.count).then(() => {
+      sendResponse({ success: true });
+    }).catch((e) => {
+      sendResponse({ success: false, error: e.message });
+    });
+    return true;
+  }
+});
+
+async function deleteFile(fileId, count) {
+  if (!fileId) throw new Error("File ID is missing");
+  await trashFile(fileId);
+  await updateLogStatusToUndo(count);
+}
+
+async function performUndo() {
+  console.log('[Undo] Start performing undo. Last File ID:', lastUploadedFileId);
+  if (!lastUploadedFileId) {
+    alert(chrome.i18n.getMessage('alertUndoNoFile'));
+    return;
+  }
+
+  try {
+    console.log('[Undo] Trashing file...');
+    await trashFile(lastUploadedFileId);
+    console.log('[Undo] File trashed.');
+
+    chrome.notifications.create({
+      type: 'basic',
+      iconUrl: 'icons/icon128.png',
+      title: chrome.i18n.getMessage('notifyUndoTitle'),
+      message: chrome.i18n.getMessage('notifyUndoMessage')
+    });
+
+    // ログの状態を「取り消し済み」に更新
+    console.log('[Undo] Updating log status for count:', memoryCount);
+    await updateLogStatusToUndo(memoryCount);
+
+    // カウントを -1 する
+    if (memoryCount > 0) {
+      console.log('[Undo] Decrementing count. Current:', memoryCount);
+      memoryCount--;
+      updateBadge(memoryCount);
+      await chrome.storage.local.set({ uploadCount: memoryCount });
+      console.log('[Undo] New count:', memoryCount);
+    }
+
+    lastUploadedFileId = null;
+
+    // ポップアップなどが開いていれば通知してリロードさせる
+    chrome.runtime.sendMessage({ type: 'UNDO_COMPLETE' }).catch(() => {
+      // ポップアップが開いていない場合はエラーになるが無視して良い
+    });
+
+  } catch (e) {
+    console.error('Undo failed:', e);
+    alert(chrome.i18n.getMessage('alertUndoFailed') + e.message);
+  }
+}
+
+function processQueue(targetCount, dataUrl, currentScale, pageInfo) {
   executionQueue = executionQueue.then(async () => {
-    const fileName = generateFileName(targetCount);
+    const fileName = generateFileName(targetCount, pageInfo);
 
     try {
       const data = await chrome.storage.local.get(['coords']);
@@ -136,8 +217,13 @@ function processQueue(targetCount, dataUrl, currentScale) {
 
       console.log(`[Success] No.${targetCount} 完了`);
 
-      // ★ステップ5: 成功 (リンク付き)
-      await saveLog(targetCount, fileName, chrome.i18n.getMessage('statusSuccess'), null, uploadedFile.webViewLink);
+      // ★ステップ5: 成功 (リンク付き+FileID保存)
+      await saveLog(targetCount, fileName, chrome.i18n.getMessage('statusSuccess'), null, uploadedFile.webViewLink, uploadedFile.id);
+
+      // Undo用にIDを保持
+      if (uploadedFile && uploadedFile.id) {
+        lastUploadedFileId = uploadedFile.id;
+      }
 
     } catch (error) {
       console.error(`[Error] No.${targetCount} 失敗:`, error);
@@ -182,12 +268,16 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
     memoryCount = newValue;
     updateBadge(memoryCount);
   }
+  if (namespace === 'local' && changes.fileNameFormat) {
+    fileNameFormat = changes.fileNameFormat.newValue;
+  }
 });
 
 // --- ヘルパー関数群 ---
 
 // ★修正: 既存ログがあれば更新するロジック
-async function saveLog(count, fileName, status, errorMsg, link) {
+// fileId を引数に追加
+async function saveLog(count, fileName, status, errorMsg, link, fileId) {
   const data = await chrome.storage.local.get(['appLogs']);
   let logs = data.appLogs || [];
 
@@ -200,11 +290,18 @@ async function saveLog(count, fileName, status, errorMsg, link) {
     fileName: fileName,
     status: status,
     error: errorMsg || '',
-    link: link || null
+    link: link || null,
+    fileId: fileId || null // 追加
   };
 
   if (index !== -1) {
-    // あれば更新（上書き）
+    // 既存ログの fileId を維持したい場合があるが、
+    // ここでは statusSuccess のときに確実に渡ってくるので、上書きでOK。
+    // ただし、statusWaitingなどのときは fileId が null で来るので、
+    // 既存の fileId を消さないように注意が必要。
+    if (logs[index].fileId && !fileId) {
+      newLog.fileId = logs[index].fileId;
+    }
     logs[index] = newLog;
   } else {
     // なければ新規追加
@@ -231,7 +328,27 @@ async function uploadToDrive(blob, folderId, fileName) {
     const errorText = await response.text();
     throw new Error(errorText);
   }
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(errorText);
+  }
   return await response.json();
+}
+
+async function trashFile(fileId) {
+  const token = await getAuthToken();
+  const response = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?supportsAllDrives=true`, {
+    method: 'PATCH',
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ trashed: true })
+  });
+
+  if (!response.ok) {
+    throw new Error(await response.text());
+  }
 }
 
 async function getOrCreateAppFolder() {
@@ -285,11 +402,60 @@ function getAuthToken() {
   });
 }
 
-function generateFileName(count) {
+function generateFileName(count, pageInfo) {
   const now = new Date();
   const pad = (n) => String(n).padStart(2, '0');
-  const dateStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-  const timeStr = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-  const countStr = String(count).padStart(3, '0');
-  return `${countStr}_${dateStr}_${timeStr}.png`;
+
+  // ファイル名に使えない文字を置換
+  const safeStr = (str) => (str || '').replace(/[\\/:*?"<>|]/g, '_');
+
+  const replacements = {
+    '{year}': now.getFullYear(),
+    '{month}': pad(now.getMonth() + 1),
+    '{day}': pad(now.getDate()),
+    '{hour}': pad(now.getHours()),
+    '{minute}': pad(now.getMinutes()),
+    '{second}': pad(now.getSeconds()),
+    '{count}': String(count).padStart(3, '0'),
+    '{url}': safeStr(pageInfo?.url ? new URL(pageInfo.url).hostname : 'unknown'),
+    '{title}': safeStr(pageInfo?.title || 'untitled')
+  };
+
+  let name = fileNameFormat;
+  for (const [key, value] of Object.entries(replacements)) {
+    name = name.split(key).join(value);
+  }
+
+  // 拡張子補完
+  if (!name.toLowerCase().endsWith('.png')) {
+    name += '.png';
+  }
+
+  return name;
+}
+
+async function updateLogStatusToUndo(targetCount) {
+  const data = await chrome.storage.local.get(['appLogs']);
+  let logs = data.appLogs || [];
+
+  console.log(`[Undo] Searching log for count: ${targetCount}`);
+
+  // カウントが一致するログを探す
+  const targetLogIndex = logs.findIndex(log => log.count === targetCount);
+
+  if (targetLogIndex !== -1) {
+    console.log(`[Undo] Log found at index ${targetLogIndex}. Updating status.`);
+    logs[targetLogIndex].status = chrome.i18n.getMessage('statusUndo');
+    logs[targetLogIndex].error = '(Undo)';
+    await chrome.storage.local.set({ appLogs: logs });
+  } else {
+    // 見つからない場合は最新の成功ログをフォールバック検索（古い仕様との互換性のため念のため）
+    console.warn(`[Undo] Log not found for count: ${targetCount}. Trying fallback.`);
+    const fallbackIndex = logs.findIndex(log => log.status === chrome.i18n.getMessage('statusSuccess') || log.status === '成功' || log.status === 'Success');
+    if (fallbackIndex !== -1) {
+      logs[fallbackIndex].status = chrome.i18n.getMessage('statusUndo');
+      logs[fallbackIndex].error = '(Undo)';
+      await chrome.storage.local.set({ appLogs: logs });
+    }
+  }
 }

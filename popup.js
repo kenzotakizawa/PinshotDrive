@@ -46,7 +46,7 @@ function showLoginUI(container) {
 function showConnectedUI(container) {
     container.innerHTML = `
         <div class="auth-connected">
-            <span>✅</span> ${chrome.i18n.getMessage('authConnected')}
+             <span>✅</span> ${chrome.i18n.getMessage('authConnected')}
         </div>
         <button id="btn-logout" class="btn-logout">${chrome.i18n.getMessage('btnLogout')}</button>
     `;
@@ -117,6 +117,10 @@ document.getElementById('select-area').addEventListener('click', async () => {
     } catch (err) { console.error(err); }
 });
 
+document.getElementById('open-settings').addEventListener('click', () => {
+    chrome.runtime.openOptionsPage();
+});
+
 document.getElementById('open-help').addEventListener('click', () => {
     chrome.tabs.create({ url: 'welcome.html' });
 });
@@ -143,17 +147,29 @@ async function loadLogs() {
     logs.forEach(log => {
         const item = document.createElement('div');
         item.className = 'log-item';
+        item.style.display = 'flex';
+        item.style.alignItems = 'center';
+        item.style.justifyContent = 'space-between';
+
+        const leftContent = document.createElement('div');
+        leftContent.style.flex = '1';
 
         // ステータスの翻訳と色分け
         let statusText = log.status;
         let statusClass;
 
-        if (log.status === '成功' || log.status === 'Success') {
+        const isSuccess = (log.status === '成功' || log.status === 'Success' || log.status === chrome.i18n.getMessage('statusSuccess'));
+        const isUndo = (log.status === chrome.i18n.getMessage('statusUndo') || log.status === 'Undo' || log.status === '取り消し済');
+
+        if (isSuccess) {
             statusText = chrome.i18n.getMessage('statusSuccess');
             statusClass = 'log-status-success';
         } else if (log.status === '失敗' || log.status === 'Fail') {
             statusText = chrome.i18n.getMessage('statusFail');
             statusClass = 'log-status-fail';
+        } else if (isUndo) {
+            statusText = chrome.i18n.getMessage('statusUndo');
+            statusClass = 'log-status-undo';
         } else {
             // 処理中など
             statusText = chrome.i18n.getMessage('uploadProcessing');
@@ -167,12 +183,54 @@ async function loadLogs() {
         } else {
             fileDisplay = `<span class="log-filename-text">${log.fileName}</span>`;
         }
-        item.innerHTML = `
+
+        leftContent.innerHTML = `
             <div class="log-date">${log.time}</div>
             <div><span class="${statusClass}">[${statusText}]</span> No.${String(log.count).padStart(3, '0')}</div>
             <div class="file-info">${fileDisplay}</div>
             ${errorDetail}
         `;
+
+        item.appendChild(leftContent);
+
+        // ゴミ箱ボタン (fileId があり、未削除の場合のみ表示)
+        if (log.fileId && isSuccess) {
+            const trashBtn = document.createElement('button');
+            trashBtn.className = 'btn-trash';
+            trashBtn.innerHTML = '🗑️'; // ゴミ箱アイコン
+            trashBtn.title = 'Delete from Drive';
+            trashBtn.onclick = async () => {
+                if (confirm(`No.${log.count} をGoogleドライブのゴミ箱に移動しますか？`)) {
+                    chrome.runtime.sendMessage({
+                        type: 'DELETE_FILE',
+                        fileId: log.fileId,
+                        count: log.count
+                    }, (response) => {
+                        if (response && !response.success) {
+                            alert('削除に失敗しました: ' + response.error);
+                        } else {
+                            // 削除成功時はリスナーで自動リロードされる
+                        }
+                    });
+                }
+            };
+            item.appendChild(trashBtn);
+        }
+
         container.appendChild(item);
     });
 }
+
+// ストレージの変化を監視してログを自動更新
+chrome.storage.onChanged.addListener((changes, namespace) => {
+    if (namespace === 'local' && changes.appLogs) {
+        loadLogs();
+    }
+});
+
+// Backgroundからの完了通知を受け取る
+chrome.runtime.onMessage.addListener((message) => {
+    if (message.type === 'UNDO_COMPLETE') {
+        loadLogs();
+    }
+});
