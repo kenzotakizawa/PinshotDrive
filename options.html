@@ -4,101 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title data-i18n="optionsTitle">PinshotDrive Settings</title>
-    <style>
-        body {
-            font-family: sans-serif;
-            padding: 20px;
-            max-width: 600px;
-        }
-
-        h1 {
-            font-size: 1.5em;
-            border-bottom: 1px solid #ccc;
-            padding-bottom: 10px;
-        }
-
-        .setting-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-
-        input[type="text"] {
-            width: 100%;
-            padding: 8px;
-            box-sizing: border-box;
-        }
-
-        .description {
-            font-size: 0.9em;
-            color: #666;
-            margin-top: 5px;
-        }
-
-        .variables {
-            margin-top: 10px;
-            background: #f9f9f9;
-            padding: 10px;
-            border-radius: 4px;
-            font-size: 0.9em;
-        }
-
-        .variable-item {
-            display: inline-block;
-            margin-right: 10px;
-
-            code {
-                background: #eee;
-                padding: 2px 4px;
-                border-radius: 3px;
-            }
-        }
-
-        .preview {
-            margin-top: 10px;
-            font-weight: bold;
-            color: #4285F4;
-        }
-
-        button {
-            padding: 10px 20px;
-            background-color: #4285F4;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #357ae8;
-        }
-
-        .status {
-            margin-left: 10px;
-            color: green;
-            display: none;
-        }
-
-        /* Shortcut link section */
-        .shortcut-section {
-            margin-top: 30px;
-            border-top: 1px solid #eee;
-            padding-top: 20px;
-        }
-
-        .btn-secondary {
-            background-color: #f1f3f4;
-            color: #333;
-        }
-
-        .btn-secondary:hover {
-            background-color: #e8eaed;
-        }
-    </style>
+    <link rel="stylesheet" href="options.css">
 </head>
 
 <body>
@@ -106,22 +12,27 @@
 
     <div class="setting-group">
         <label data-i18n="lblFileNameFormat">File Name Format</label>
-        <input type="text" id="filename-format" placeholder="{year}{month}{day}_{url}.png">
         <div class="description" data-i18n="descFileNameFormat">
             You can customize the file name using variables. Extension (.png) is automatic.
         </div>
-        <div class="variables">
-            <div data-i18n="lblAvailableVariables">Available Variables:</div>
-            <div class="variable-item"><code>{year}</code></div>
-            <div class="variable-item"><code>{month}</code></div>
-            <div class="variable-item"><code>{day}</code></div>
-            <div class="variable-item"><code>{hour}</code></div>
-            <div class="variable-item"><code>{minute}</code></div>
-            <div class="variable-item"><code>{second}</code></div>
-            <div class="variable-item"><code>{url}</code></div>
-            <div class="variable-item"><code>{title}</code></div>
-            <div class="variable-item"><code>{count}</code></div>
+
+        <input type="text" id="filename-format" placeholder="{year}{month}{day}_{url}.png">
+
+        <div class="variables-container">
+            <div class="variable-label" data-i18n="lblAvailableVariables">Click to insert variable:</div>
+            <div class="variable-list" id="variable-list">
+                <button class="variable-tag" data-value="{year}">{year}</button>
+                <button class="variable-tag" data-value="{month}">{month}</button>
+                <button class="variable-tag" data-value="{day}">{day}</button>
+                <button class="variable-tag" data-value="{hour}">{hour}</button>
+                <button class="variable-tag" data-value="{minute}">{minute}</button>
+                <button class="variable-tag" data-value="{second}">{second}</button>
+                <button class="variable-tag" data-value="{url}">{url}</button>
+                <button class="variable-tag" data-value="{title}">{title}</button>
+                <button class="variable-tag" data-value="{count}">{count}</button>
+            </div>
         </div>
+
         <div class="preview">
             <span data-i18n="lblPreview">Preview:</span> <span id="preview-text"></span>
         </div>
@@ -129,6 +40,66 @@
 
     <button id="save" data-i18n="btnSave">Save</button>
     <span id="status" class="status" data-i18n="msgSaved">Saved!</span>
+
+    <div class="setting-group" style="margin-top: 30px;">
+        <h3>📝 Variable Guide</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Variable</th>
+                    <th>Description</th>
+                    <th>Example</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="variable-tag" style="cursor: default;">{count}</span></td>
+                    <td>Sequence number (3 digits)</td>
+                    <td>001</td>
+                </tr>
+                <tr>
+                    <td><span class="variable-tag" style="cursor: default;">{year}</span></td>
+                    <td>Year (4 digits)</td>
+                    <td>2025</td>
+                </tr>
+                <tr>
+                    <td><span class="variable-tag" style="cursor: default;">{month}</span></td>
+                    <td>Month (2 digits)</td>
+                    <td>12</td>
+                </tr>
+                <tr>
+                    <td><span class="variable-tag" style="cursor: default;">{day}</span></td>
+                    <td>Day (2 digits)</td>
+                    <td>31</td>
+                </tr>
+                <tr>
+                    <td><span class="variable-tag" style="cursor: default;">{hour}</span></td>
+                    <td>Hour (24h, 2 digits)</td>
+                    <td>23</td>
+                </tr>
+                <tr>
+                    <td><span class="variable-tag" style="cursor: default;">{minute}</span></td>
+                    <td>Minute (2 digits)</td>
+                    <td>59</td>
+                </tr>
+                <tr>
+                    <td><span class="variable-tag" style="cursor: default;">{second}</span></td>
+                    <td>Second (2 digits)</td>
+                    <td>01</td>
+                </tr>
+                <tr>
+                    <td><span class="variable-tag" style="cursor: default;">{title}</span></td>
+                    <td>Page Title (symbols replaced by _)</td>
+                    <td>Qiita_Article_Title</td>
+                </tr>
+                <tr>
+                    <td><span class="variable-tag" style="cursor: default;">{url}</span></td>
+                    <td>Domain Name</td>
+                    <td>qiita.com</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
     <div class="shortcut-section">
         <h2 data-i18n="lblShortcuts">Keyboard Shortcuts</h2>

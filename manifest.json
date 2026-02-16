@@ -1,13 +1,7 @@
 {
-    "key": "-----BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArI7+XtL5v/jOuS9aN10x
-pp1IzhRXlnXnDzyM3iT2lw03pnDulJJuQ/kl8my6deN+U7uaflL1biTVcQ07WiDq
-0nUwP4Y43ReLv3rTQGxqGd53ufEpnzXUhlmB9CCJZFrDXvQXY20I2uotLRi5DMNa
-Ibw1OR0YHA+CACJb4bDGI8cG38syHoHSzoLNWmzk6oMaKzApvUR36ju5dHfyLAos
-lANqYexjQ77RuRG5UCXCGYwfkpa31ycftMzvZ3wUuaS3bY9ZsMRcsP18SV+AMljq
-XSezThqjF51zxoUxltWbDjaQzGjtFGiINaIF9Piu6qh3V2goikYekrmAuzrHnyQs
-EwIDAQAB
------END PUBLIC KEY-----","name": "__MSG_appName__","version": "1.5",
+    "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArI7+XtL5v/jOuS9aN10xpp1IzhRXlnXnDzyM3iT2lw03pnDulJJuQ/kl8my6deN+U7uaflL1biTVcQ07WiDq0nUwP4Y43ReLv3rTQGxqGd53ufEpnzXUhlmB9CCJZFrDXvQXY20I2uotLRi5DMNaIbw1OR0YHA+CACJb4bDGI8cG38syHoHSzoLNWmzk6oMaKzApvUR36ju5dHfyLAoslANqYexjQ77RuRG5UCXCGYwfkpa31ycftMzvZ3wUuaS3bY9ZsMRcsP18SV+AMljqXSezThqjF51zxoUxltWbDjaQzGjtFGiINaIF9Piu6qh3V2goikYekrmAuzrHnyQsEwIDAQAB",
+    "name": "__MSG_appName__",
+    "version": "1.5",
     "manifest_version": 3,
     "default_locale": "ja",
     "description": "__MSG_appDesc__",

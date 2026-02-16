@@ -37,17 +37,7 @@ function updateBadge(count) {
   chrome.action.setBadgeBackgroundColor({ color: '#4285F4' });
 }
 
-chrome.tabs.onActivated.addListener((activeInfo) => {
-  if (processingCounter > 0 && activeInfo.windowId === activeWindowId) {
-    chrome.notifications.create({
-      type: 'basic',
-      iconUrl: 'icons/icon128.png',
-      title: chrome.i18n.getMessage('notifyTabSwitchTitle'),
-      message: chrome.i18n.getMessage('notifyTabSwitchMessage'),
-      priority: 2
-    });
-  }
-});
+
 
 chrome.commands.onCommand.addListener(async (command) => {
   if (command === 'take_screenshot') {

@@ -1,6 +1,6 @@
 {
     "appName": {
-        "message": "PinshotDrive",
+        "message": "PinshotDrive - 指定領域を連続撮影してGoogleドライブへ",
         "description": "拡張機能名"
     },
     "appDesc": {

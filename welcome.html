@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <title>PinshotDriveへようこそ！</title>
     <link rel="stylesheet" href="welcome.css">
 </head>
+
 <body>
     <div class="container">
         <h1>📸 PinshotDrive へようこそ</h1>
         <p>インストールありがとうございます！<br>PinshotDriveは、決まった範囲を爆速で記録し、Googleドライブへ自動保存するツールです。</p>
 
         <h2>🚀 クイックスタートガイド</h2>
-        
+
         <div class="step">
             <div class="step-title"><span class="step-badge">1</span>Googleアカウントと連携</div>
             <p>拡張機能のアイコンをクリックし、ポップアップ内の<strong>「Googleと連携する」</strong>ボタンを押して認証を許可してください。</p>
@@ -29,33 +31,87 @@
             <p>Mac: <span class="key">Cmd</span> + <span class="key">Shift</span> + <span class="key">S</span></p>
         </div>
 
-        <div class="warning-box">
-            <div class="warning-title">⚠️ 重要な注意点：連写時のタブ切り替え</div>
-            <p>本ツールは連続撮影に対応しており、ショートカットを連打してもバックグラウンドで順番に処理されます。</p>
-            <p>ただし、<strong>処理中（バッジの数字が増えている最中）に、同じウィンドウ内でタブを切り替えないでください。</strong></p>
-            <p>Chromeのセキュリティ制限により、裏に隠れたタブの撮影は失敗する可能性があります。</p>
+        <div class="step">
+            <div class="step-title"><span class="step-badge">4</span>直前の撮影を取り消す (Undo)</div>
+            <p>間違えて撮影した場合、以下のショートカットで直前の1枚をGoogleドライブのゴミ箱に移動できます。</p>
+            <p>Windows/Mac: <span class="key">Alt</span> + <span class="key">Z</span></p>
+            <p class="note">※直近の1枚のみ取り消せます。連続して戻すことはできません。</p>
         </div>
+
+        <h2>📊 ステータスガイド</h2>
+        <p>ポップアップの履歴ログに表示されるステータスの意味です。</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>ステータス</th>
+                    <th>意味</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>待機中</strong></td>
+                    <td>撮影キューに入り、処理開始を待っています。</td>
+                </tr>
+                <tr>
+                    <td><strong>撮影中</strong></td>
+                    <td>画面のキャプチャを取得しています。</td>
+                </tr>
+                <tr>
+                    <td><strong>加工中</strong></td>
+                    <td>指定された範囲（座標）に合わせて画像を切り抜いています。</td>
+                </tr>
+                <tr>
+                    <td><strong>送信中</strong></td>
+                    <td>Googleドライブへアップロードしています。</td>
+                </tr>
+                <tr>
+                    <td><strong>成功</strong></td>
+                    <td>完了しました。ログをクリックするとドライブのプレビューが開きます。</td>
+                </tr>
+                <tr>
+                    <td><strong>失敗</strong></td>
+                    <td>何らかのエラーが発生しました（通信切れなど）。ファイルは保存されていません。</td>
+                </tr>
+                <tr>
+                    <td><strong>取り消し済</strong></td>
+                    <td>「Undo (Alt+Z)」によってゴミ箱へ移動されたファイルです。</td>
+                </tr>
+            </tbody>
+        </table>
+
+
+
 
         <div class="faq-section">
             <h2>❓ よくある質問とエラー</h2>
-            
+
             <div class="faq-item">
                 <div class="faq-q">Q. 「認証エラー」と表示される</div>
                 <div class="faq-a">A. Googleの認証トークンが期限切れになっている可能性があります。ポップアップを開き、再度「連携する」ボタンを押してください。</div>
             </div>
-            
+
             <div class="faq-item">
                 <div class="faq-q">Q. 「範囲未設定」と表示される</div>
                 <div class="faq-a">A. まだ撮影範囲が決まっていません。アイコンをクリックして「📷 範囲を選択する」から設定してください。</div>
             </div>
 
             <div class="faq-item">
-                <div class="faq-q">Q. 画像が保存されていない（欠番がある）</div>
-                <div class="faq-a">A. 通信エラーや、処理中のタブ切り替えなどが原因で失敗した可能性があります。ポップアップ内の「履歴ログ」を確認してください（赤字で失敗理由が表示されます）。</div>
+                <div class="faq-q">Q. 「Undo（取り消し）」は何度でもできますか？</div>
+                <div class="faq-a">A.
+                    いいえ、<strong>直前の1回のみ</strong>取り消せます。連続して何度も戻ることはできません。なお、取り消したファイルはGoogleドライブのゴミ箱に移動されます（完全削除ではありません）。
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">Q. 画像がアップロードされていない（番号が飛んでいる）</div>
+                <div class="faq-a">A.
+                    通信エラーでアップロードに失敗した場合や、途中でファイルを削除（Undo含む）した場合、その番号は「欠番」となります。<strong>ファイル名の番号は自動で詰められません。</strong>
+                </div>
             </div>
         </div>
 
         <a href="#" onclick="window.close()" class="btn">設定を始める</a>
     </div>
 </body>
+
 </html>

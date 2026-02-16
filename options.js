@@ -7,7 +7,31 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('open-shortcuts').addEventListener('click', () => {
         chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
     });
+
+    // Variable tag click handlers
+    document.querySelectorAll('.variable-tag').forEach(tag => {
+        tag.addEventListener('click', () => {
+            const value = tag.getAttribute('data-value');
+            if (value) insertVariable(value);
+        });
+    });
 });
+
+function insertVariable(text) {
+    const input = document.getElementById('filename-format');
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const value = input.value;
+
+    input.value = value.substring(0, start) + text + value.substring(end);
+
+    // Move cursor to end of inserted text
+    input.selectionStart = input.selectionEnd = start + text.length;
+
+    // Update preview and focus
+    updatePreview();
+    input.focus();
+}
 
 const DEFAULT_FORMAT = '{count}_{year}{month}{day}_{hour}{minute}{second}';
 
