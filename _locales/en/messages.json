@@ -16,7 +16,7 @@
         "description": "Button to select the capture area"
     },
     "btnResetArea": {
-        "message": "Reset Settings",
+        "message": "Reset numbering to 0",
         "description": "Button to reset coordinates"
     },
     "authLoading": {
@@ -128,11 +128,11 @@
         "description": "Message for capture error"
     },
     "alertRangeNotSet": {
-        "message": "[PinshotDrive] Crop area is not set.",
+        "message": "No capture area is set. Use \"Select Area\" in the popup first.",
         "description": "Alert when coords are missing"
     },
     "alertAuthError": {
-        "message": "[PinshotDrive] Auth error. Please re-link from the popup.",
+        "message": "Google Drive authorization expired. Reconnect from the popup.",
         "description": "Alert for auth error"
     },
     "optionsTitle": {
@@ -202,5 +202,122 @@
     "btnUndo": {
         "message": "Undo Upload",
         "description": "Button for undo"
+    },
+    "btnSlideModeOff": {
+        "message": "🎥 Slide Mode: OFF (Start)",
+        "description": "Slide mode button when OFF"
+    },
+    "btnSlideModeOn": {
+        "message": "⏹️ Slide Mode: ON (Stop)",
+        "description": "Slide mode button when OFF"
+    },
+    "lblSlideTriggerKey": {
+        "message": "🎥 Slide Mode Trigger Key",
+        "description": "Label for slide trigger key in options"
+    },
+    "descSlideTriggerKey": {
+        "message": "When Slide Mode is ON, each press of this key advances the page and the new page is captured once it has finished changing. The page shown when you start is captured too. (Shift + key advances without capturing.)",
+        "description": "Description for slide trigger key"
+    },
+    "lblSelectPresetKey": {
+        "message": "Select from common keys:",
+        "description": "Label for preset keys"
+    },
+    "lblCustomKeyRecord": {
+        "message": "Or click the box below and press any key to register:",
+        "description": "Label for custom key recording"
+    },
+    "lblCurrentSlideKey": {
+        "message": "Current Trigger Key:",
+        "description": "Label for current trigger key"
+    },
+    "btnClearLogs": {
+        "message": "Clear History",
+        "description": "Button to clear history logs"
+    },
+    "clearLogsConfirm": {
+        "message": "Clear all history logs?\n(Files in Google Drive will not be deleted)",
+        "description": "Confirmation prompt for clearing history"
+    },
+    "slideBadgeOn": {
+        "message": "🔴 Slide Mode ON"
+    },
+    "slideBadgeHint": {
+        "message": "[$1] advance & capture / [Shift+$1] advance only"
+    },
+    "slideBadgePaused": {
+        "message": "⏸ Paused"
+    },
+    "slideBadgePausedHint": {
+        "message": "Pages are not captured while paused"
+    },
+    "slideBadgePause": {
+        "message": "Pause"
+    },
+    "slideBadgeResume": {
+        "message": "Resume"
+    },
+    "slideBadgeStop": {
+        "message": "Stop"
+    },
+    "slideFeedbackCaptured": {
+        "message": "📸 Captured No.$1"
+    },
+    "slideFeedbackMissed": {
+        "message": "⚠️ Captured No.$1 (too fast: missed $2 page(s))"
+    },
+    "slideFeedbackUnchanged": {
+        "message": "Screen didn't change, nothing captured"
+    },
+    "slideFeedbackSkipped": {
+        "message": "⏭️ Advanced without capturing"
+    },
+    "slideFeedbackNoRange": {
+        "message": "⚠️ No capture area is set"
+    },
+    "slideFeedbackError": {
+        "message": "⚠️ Capture failed $1"
+    },
+    "notifyUploadFailedTitle": {
+        "message": "⚠️ Upload failed"
+    },
+    "spotBanner": {
+        "message": "🎯 The next shortcut capture will retake No.$1"
+    },
+    "btnSpotCancel": {
+        "message": "Cancel"
+    },
+    "btnRetake": {
+        "message": "📷 Retake"
+    },
+    "titleRetake": {
+        "message": "Retake the current screen as No.$1 ($2)"
+    },
+    "confirmRetake": {
+        "message": "Retake the current screen as No.$1?\n(File name and order stay the same; the old image goes to the trash.)"
+    },
+    "btnReserve": {
+        "message": "🎯 Reserve"
+    },
+    "titleReserve": {
+        "message": "Use the next shortcut capture for No.$1 (not used by Slide Mode)"
+    },
+    "titleTrash": {
+        "message": "Move to Google Drive trash"
+    },
+    "confirmTrash": {
+        "message": "Move No.$1 to Google Drive trash?"
+    },
+    "alertTrashFailed": {
+        "message": "Delete failed: "
+    },
+    "phCustomKey": {
+        "message": "Click, then press a key"
+    },
+    "alertRangeSet": {
+        "message": "[PinshotDrive] Capture area set.\nPress $1 to capture."
+    },
+    "alertRangeSetNoShortcut": {
+        "message": "[PinshotDrive] Capture area set.\nNo capture shortcut is set. Set one at chrome://extensions/shortcuts."
     }
 }

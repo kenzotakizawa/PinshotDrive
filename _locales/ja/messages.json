@@ -16,7 +16,7 @@
         "description": "範囲選択ボタン"
     },
     "btnResetArea": {
-        "message": "設定をリセットする",
+        "message": "撮影番号を 0 に戻す",
         "description": "リセットボタン"
     },
     "authLoading": {
@@ -128,11 +128,11 @@
         "description": "撮影失敗時のメッセージ"
     },
     "alertRangeNotSet": {
-        "message": "[PinshotDrive] 範囲未設定です。",
+        "message": "撮影範囲が未設定です。ポップアップの「範囲を選択する」から設定してください。",
         "description": "範囲未設定時のアラート"
     },
     "alertAuthError": {
-        "message": "[PinshotDrive] 認証エラーです。ポップアップから再連携してください。",
+        "message": "Googleドライブの認証が切れています。ポップアップから連携し直してください。",
         "description": "認証エラー時のアラート"
     },
     "optionsTitle": {
@@ -202,5 +202,122 @@
     "btnUndo": {
         "message": "直前を取り消す",
         "description": "Button for undo"
+    },
+    "btnSlideModeOff": {
+        "message": "🎥 スライド連動: OFF (開始)",
+        "description": "スライド連動モードOFF時のボタン"
+    },
+    "btnSlideModeOn": {
+        "message": "⏹️ スライド連動: ON (停止する)",
+        "description": "スライド連動モードON時のボタン"
+    },
+    "lblSlideTriggerKey": {
+        "message": "🎥 スライド連動モードのページ送りキー",
+        "description": "設定画面でのスライド連動キー設定の見出し"
+    },
+    "descSlideTriggerKey": {
+        "message": "スライド連動モードがONのとき、このキーでページが進むたびに、表示が切り替わったあとのページを撮影します。開始時には今表示しているページを1枚撮ります。（Shift + キーで、そのページは撮らずに進みます）",
+        "description": "スライド連動キー設定の説明"
+    },
+    "lblSelectPresetKey": {
+        "message": "よく使うキーから選択:",
+        "description": "プリセットキー選択ラベル"
+    },
+    "lblCustomKeyRecord": {
+        "message": "または、下の欄をクリックして好きなキーを1回押して登録:",
+        "description": "カスタムキー入力ラベル"
+    },
+    "lblCurrentSlideKey": {
+        "message": "現在の設定キー:",
+        "description": "現在の設定キーラベル"
+    },
+    "btnClearLogs": {
+        "message": "履歴をクリア",
+        "description": "履歴クリアボタン"
+    },
+    "clearLogsConfirm": {
+        "message": "最新の履歴の表示をすべてクリアしますか？\n（Googleドライブのファイルは削除されません）",
+        "description": "履歴クリアの確認メッセージ"
+    },
+    "slideBadgeOn": {
+        "message": "🔴 スライド連動 ON"
+    },
+    "slideBadgeHint": {
+        "message": "[$1] 進んで撮影 / [Shift+$1] 撮らずに進む"
+    },
+    "slideBadgePaused": {
+        "message": "⏸ 一時停止中"
+    },
+    "slideBadgePausedHint": {
+        "message": "ページを送っても撮影しません"
+    },
+    "slideBadgePause": {
+        "message": "一時停止"
+    },
+    "slideBadgeResume": {
+        "message": "再開"
+    },
+    "slideBadgeStop": {
+        "message": "停止"
+    },
+    "slideFeedbackCaptured": {
+        "message": "📸 No.$1 を撮影しました"
+    },
+    "slideFeedbackMissed": {
+        "message": "⚠️ No.$1 を撮影（速すぎて $2 ページ撮り逃しました）"
+    },
+    "slideFeedbackUnchanged": {
+        "message": "画面が変わっていないため撮影しませんでした"
+    },
+    "slideFeedbackSkipped": {
+        "message": "⏭️ このページは撮らずに進みました"
+    },
+    "slideFeedbackNoRange": {
+        "message": "⚠️ 撮影範囲が未設定です"
+    },
+    "slideFeedbackError": {
+        "message": "⚠️ 撮影に失敗しました $1"
+    },
+    "notifyUploadFailedTitle": {
+        "message": "⚠️ アップロードに失敗しました"
+    },
+    "spotBanner": {
+        "message": "🎯 次のショートカット撮影で No.$1 を撮り直します"
+    },
+    "btnSpotCancel": {
+        "message": "解除"
+    },
+    "btnRetake": {
+        "message": "📷 再撮影"
+    },
+    "titleRetake": {
+        "message": "今の画面を No.$1 ($2) として撮り直します"
+    },
+    "confirmRetake": {
+        "message": "今の画面を No.$1 として撮り直しますか？\n（ファイル名・並び順はそのままで、古い画像はゴミ箱へ移動します）"
+    },
+    "btnReserve": {
+        "message": "🎯 予約"
+    },
+    "titleReserve": {
+        "message": "次のショートカット撮影を No.$1 として撮ります（スライド連動では使われません）"
+    },
+    "titleTrash": {
+        "message": "Googleドライブのゴミ箱へ移動"
+    },
+    "confirmTrash": {
+        "message": "No.$1 をGoogleドライブのゴミ箱に移動しますか？"
+    },
+    "alertTrashFailed": {
+        "message": "削除に失敗しました: "
+    },
+    "phCustomKey": {
+        "message": "クリックして、使いたいキーを押す"
+    },
+    "alertRangeSet": {
+        "message": "【PinshotDrive】範囲を設定しました。\nショートカット ($1) で撮影できます。"
+    },
+    "alertRangeSetNoShortcut": {
+        "message": "【PinshotDrive】範囲を設定しました。\n撮影ショートカットが未設定です。chrome://extensions/shortcuts で設定してください。"
     }
 }

@@ -1,5 +1,3 @@
-console.log("[Debug] 4. selector.js ロード完了"); // ★この行をファイルの最上部に追加
-
 (() => {
   // すでに選択オーバーレイが表示されている場合は何もしない（二重起動防止）
   if (document.getElementById('pd-overlay')) return;
@@ -86,8 +84,15 @@ console.log("[Debug] 4. selector.js ロード完了"); // ★この行をファ�
     if (coords.w > 5 && coords.h > 5) {
       // Chromeのストレージに保存
       chrome.storage.local.set({ coords: coords }, () => {
-        alert(`【PinshotDrive】範囲を設定しました。\nショートカット (Ctrl+Shift+S) で撮影できます。`);
-        cleanup(); // 後片付け
+        cleanup(); // 後片付け（案内を出す前にオーバーレイを消す）
+        // 実際に設定されている撮影ショートカットを案内する（ユーザーが変更している場合があるため）
+        chrome.runtime.sendMessage({ type: 'GET_CAPTURE_SHORTCUT' }, (res) => {
+          void chrome.runtime.lastError;
+          const shortcut = res && res.shortcut;
+          alert(shortcut
+            ? chrome.i18n.getMessage('alertRangeSet', [shortcut])
+            : chrome.i18n.getMessage('alertRangeSetNoShortcut'));
+        });
       });
     } else {
       cleanup(); // キャンセル扱い
@@ -96,16 +101,18 @@ console.log("[Debug] 4. selector.js ロード完了"); // ★この行をファ�
 
   // 後片付け関数（オーバーレイを削除）
   const cleanup = () => {
-    document.body.removeChild(overlay);
+    document.removeEventListener('keydown', onKeyDown, true);
+    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+  };
+
+  // Escキーが押されたらキャンセル
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') cleanup();
   };
 
   // イベントリスナーを登録
   overlay.addEventListener('mousedown', onMouseDown);
   overlay.addEventListener('mousemove', onMouseMove);
   overlay.addEventListener('mouseup', onMouseUp);
-
-  // Escキーが押されたらキャンセル
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') cleanup();
-  });
+  document.addEventListener('keydown', onKeyDown, true);
 })();

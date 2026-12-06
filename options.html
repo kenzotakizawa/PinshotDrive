@@ -38,6 +38,37 @@
         </div>
     </div>
 
+    <div class="setting-group">
+        <label data-i18n="lblSlideTriggerKey">🎥 スライド連動モードのページ送りキー</label>
+        <div class="description" data-i18n="descSlideTriggerKey">
+            スライド連動モードがONのとき、「まず今の画面を撮影し、直後にページ送りを行う」対象のキーを選択します。（Shift + 対象キーで撮影せずスキップ）
+        </div>
+
+        <div class="key-preset-container">
+            <div class="variable-label" data-i18n="lblSelectPresetKey">よく使うキーから選択:</div>
+            <div class="variable-list" id="slide-key-presets">
+                <button type="button" class="key-preset-btn" data-code="ArrowRight">→</button>
+                <button type="button" class="key-preset-btn" data-code="ArrowLeft">←</button>
+                <button type="button" class="key-preset-btn" data-code="ArrowDown">↓</button>
+                <button type="button" class="key-preset-btn" data-code="ArrowUp">↑</button>
+                <button type="button" class="key-preset-btn" data-code="Space">Space</button>
+                <button type="button" class="key-preset-btn" data-code="PageDown">PageDown</button>
+                <button type="button" class="key-preset-btn" data-code="PageUp">PageUp</button>
+                <button type="button" class="key-preset-btn" data-code="Enter">Enter</button>
+            </div>
+        </div>
+
+        <div class="custom-key-container">
+            <div class="variable-label" data-i18n="lblCustomKeyRecord">または、下の欄をクリックして好きなキーを1回押して登録:</div>
+            <input type="text" id="slide-custom-key-input" readonly placeholder="">
+        </div>
+
+        <div class="preview">
+            <span data-i18n="lblCurrentSlideKey">現在の設定キー:</span>
+            <span id="current-slide-key-display" class="current-key-badge">→</span>
+        </div>
+    </div>
+
     <button id="save" data-i18n="btnSave">Save</button>
     <span id="status" class="status" data-i18n="msgSaved">Saved!</span>
 

@@ -2,15 +2,8 @@
 document.addEventListener('DOMContentLoaded', async () => {
     applyTranslations();
     checkAuthStatus();
+    checkSlideModeStatus();
     loadLogs(); // 初回表示
-});
-
-// ★追加: ストレージが変化したら、ログ表示をリアルタイム更新する
-chrome.storage.onChanged.addListener((changes, namespace) => {
-    if (namespace === 'local' && changes.appLogs) {
-        // ログデータが変わったので再描画
-        loadLogs();
-    }
 });
 
 // 認証チェック関数
@@ -34,7 +27,11 @@ function showLoginUI(container) {
         container.innerHTML = `<div class="auth-loading">${chrome.i18n.getMessage('authLoading')}</div>`;
         chrome.identity.getAuthToken({ interactive: true }, (token) => {
             if (chrome.runtime.lastError) {
-                container.innerHTML = `<div class="auth-disconnected">${chrome.runtime.lastError.message}</div>`;
+                container.innerHTML = '';
+                const errEl = document.createElement('div');
+                errEl.className = 'auth-disconnected';
+                errEl.textContent = chrome.runtime.lastError.message;
+                container.appendChild(errEl);
                 setTimeout(() => showLoginUI(container), 2000);
             } else {
                 showConnectedUI(container);
@@ -84,7 +81,8 @@ function disconnectGoogle() {
                 .then(() => {
                     // 2. ブラウザ側のキャッシュを削除
                     chrome.identity.removeCachedAuthToken({ token: token }, () => {
-                        resolve();
+                        // 別のアカウントで連携し直したときに古いフォルダやファイルを使わないよう消しておく
+                        chrome.storage.local.remove(['cachedFolderId', 'lastUpload'], () => resolve());
                     });
                 })
                 .catch(reject);
@@ -117,6 +115,77 @@ document.getElementById('select-area').addEventListener('click', async () => {
     } catch (err) { console.error(err); }
 });
 
+// スライド連動モードの状態確認とUI更新
+let isSlideModeActive = false;
+
+function updateSlideModeButtonUI(enabled) {
+    isSlideModeActive = !!enabled;
+    const btn = document.getElementById('toggle-slide-mode');
+    if (!btn) return;
+    if (isSlideModeActive) {
+        btn.classList.add('active');
+        btn.textContent = msg('btnSlideModeOn');
+    } else {
+        btn.classList.remove('active');
+        btn.textContent = msg('btnSlideModeOff');
+    }
+}
+
+async function checkSlideModeStatus() {
+    try {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (!tab || !tab.id || !tab.url || tab.url.startsWith('chrome://')) {
+            updateSlideModeButtonUI(false);
+            return;
+        }
+        chrome.tabs.sendMessage(tab.id, { type: 'PING_SLIDE_MODE' }, { frameId: 0 }, (res) => {
+            if (chrome.runtime.lastError || !res) {
+                updateSlideModeButtonUI(false);
+            } else {
+                updateSlideModeButtonUI(res.enabled);
+            }
+        });
+    } catch (err) {
+        updateSlideModeButtonUI(false);
+    }
+}
+
+document.getElementById('toggle-slide-mode').addEventListener('click', async () => {
+    try {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (!tab || !tab.url || tab.url.startsWith("chrome://")) {
+            alert(chrome.i18n.getMessage('notAvailablePage'));
+            return;
+        }
+
+        if (!isSlideModeActive) {
+            // ※スライド連動は撮り直しの予約を使わない（常に次の番号で撮る）
+            // 範囲が設定されているか確認
+            const data = await chrome.storage.local.get(['coords']);
+            if (!data.coords) {
+                alert(chrome.i18n.getMessage('alertRangeNotSet'));
+                return;
+            }
+
+            // 全フレーム（埋め込みスライド用iframe含む）へスクリプトを注入してONにする
+            await chrome.scripting.executeScript({
+                target: { tabId: tab.id, allFrames: true },
+                files: ['slide_mode.js']
+            });
+            chrome.tabs.sendMessage(tab.id, { type: 'SET_SLIDE_MODE', enabled: true });
+            updateSlideModeButtonUI(true);
+            window.close(); // そのまま矢印キーを押せるようにポップアップを閉じる
+        } else {
+            // OFFにする
+            chrome.tabs.sendMessage(tab.id, { type: 'SET_SLIDE_MODE', enabled: false }, () => {
+                updateSlideModeButtonUI(false);
+            });
+        }
+    } catch (err) {
+        console.error(err);
+    }
+});
+
 document.getElementById('open-settings').addEventListener('click', () => {
     chrome.runtime.openOptionsPage();
 });
@@ -129,20 +198,80 @@ document.getElementById('reset-count').addEventListener('click', async () => {
     if (!confirm(chrome.i18n.getMessage('resetConfirm'))) {
         return;
     }
-    await chrome.storage.local.set({ uploadCount: 0 });
+    await chrome.storage.local.set({ uploadCount: 0, spotRecaptureTarget: null });
+    chrome.runtime.sendMessage({ type: 'SET_SPOT_TARGET', target: null });
     chrome.action.setBadgeText({ text: '0' });
     chrome.action.setBadgeBackgroundColor({ color: '#4285F4' });
     alert(chrome.i18n.getMessage('resetComplete'));
 });
 
+document.getElementById('clear-logs').addEventListener('click', () => {
+    if (!confirm(msg('clearLogsConfirm'))) return;
+    chrome.runtime.sendMessage({ type: 'CLEAR_LOGS' }, () => {
+        loadLogs();
+    });
+});
+
+function renderSpotBanner(spotTarget) {
+    const banner = document.getElementById('spot-target-banner');
+    if (!banner) return;
+    banner.textContent = '';
+    if (!spotTarget || !spotTarget.count) {
+        banner.style.display = 'none';
+        return;
+    }
+    banner.style.display = 'flex';
+    const text = document.createElement('span');
+    text.textContent = msg('spotBanner', [pad3(spotTarget.count)]);
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'btn-spot-cancel';
+    cancelBtn.textContent = msg('btnSpotCancel');
+    cancelBtn.addEventListener('click', () => {
+        chrome.runtime.sendMessage({ type: 'SET_SPOT_TARGET', target: null }, () => {
+            loadLogs();
+        });
+    });
+    banner.appendChild(text);
+    banner.appendChild(cancelBtn);
+}
+
+function msg(key, subs) {
+    return chrome.i18n.getMessage(key, subs) || key;
+}
+
+function pad3(n) {
+    return String(n).padStart(3, '0');
+}
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+}
+
+// リンクは Google ドライブの URL だけを許可する
+function isSafeDriveLink(url) {
+    try {
+        const u = new URL(url);
+        return u.protocol === 'https:' && (u.hostname === 'drive.google.com' || u.hostname === 'docs.google.com');
+    } catch (_) {
+        return false;
+    }
+}
+
 // ログ読み込み処理
 async function loadLogs() {
     const container = document.getElementById('log-container');
-    const data = await chrome.storage.local.get(['appLogs']);
+    const data = await chrome.storage.local.get(['appLogs', 'spotRecaptureTarget']);
     const logs = data.appLogs || [];
+    renderSpotBanner(data.spotRecaptureTarget || null);
 
-    if (logs.length === 0) return;
-    container.innerHTML = '';
+    container.textContent = '';
+    if (logs.length === 0) {
+        container.appendChild(el('div', 'log-empty', msg('logEmpty')));
+        return;
+    }
 
     logs.forEach(log => {
         const item = document.createElement('div');
@@ -159,12 +288,13 @@ async function loadLogs() {
         let statusClass;
 
         const isSuccess = (log.status === '成功' || log.status === 'Success' || log.status === chrome.i18n.getMessage('statusSuccess'));
+        const isFail = (log.status === '失敗' || log.status === 'Fail' || log.status === chrome.i18n.getMessage('statusFail'));
         const isUndo = (log.status === chrome.i18n.getMessage('statusUndo') || log.status === 'Undo' || log.status === '取り消し済');
 
         if (isSuccess) {
             statusText = chrome.i18n.getMessage('statusSuccess');
             statusClass = 'log-status-success';
-        } else if (log.status === '失敗' || log.status === 'Fail') {
+        } else if (isFail) {
             statusText = chrome.i18n.getMessage('statusFail');
             statusClass = 'log-status-fail';
         } else if (isUndo) {
@@ -176,45 +306,110 @@ async function loadLogs() {
             statusClass = 'log-status-processing';
         }
 
-        const errorDetail = log.error ? `<div class="log-error-detail">${log.error}</div>` : '';
-        let fileDisplay;
-        if (log.link) {
-            fileDisplay = `<a href="${log.link}" target="_blank" class="log-link">📄 ${log.fileName} ↗</a>`;
+        const paddedNo = pad3(log.count);
+
+        // ページのタイトルやエラー文がそのまま入るため、innerHTML は使わず textContent で組み立てる
+        leftContent.appendChild(el('div', 'log-date', log.time));
+
+        const statusLine = el('div');
+        statusLine.appendChild(el('span', statusClass, `[${statusText}]`));
+        statusLine.appendChild(document.createTextNode(` No.${paddedNo}`));
+        leftContent.appendChild(statusLine);
+
+        const fileInfo = el('div', 'file-info');
+        if (log.link && isSafeDriveLink(log.link)) {
+            const a = el('a', 'log-link', `📄 ${log.fileName} ↗`);
+            a.href = log.link;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            fileInfo.appendChild(a);
         } else {
-            fileDisplay = `<span class="log-filename-text">${log.fileName}</span>`;
+            fileInfo.appendChild(el('span', 'log-filename-text', log.fileName));
+        }
+        leftContent.appendChild(fileInfo);
+
+        if (log.error) {
+            leftContent.appendChild(el('div', 'log-error-detail', log.error));
         }
 
-        leftContent.innerHTML = `
-            <div class="log-date">${log.time}</div>
-            <div><span class="${statusClass}">[${statusText}]</span> No.${String(log.count).padStart(3, '0')}</div>
-            <div class="file-info">${fileDisplay}</div>
-            ${errorDetail}
-        `;
-
         item.appendChild(leftContent);
+
+        const actionsWrap = document.createElement('div');
+        actionsWrap.className = 'log-actions';
+        const actionsRow = document.createElement('div');
+        actionsRow.className = 'log-actions-row';
+
+        // 失敗・取り消し済・成功いずれでも、その番号＆元のファイル名（ソート順維持）でスポット再撮影可能にする
+        if (isFail || isUndo || isSuccess) {
+            // 1. 今開いている画面を即座にこの番号でスポット再撮影するボタン
+            const retakeNowBtn = document.createElement('button');
+            retakeNowBtn.className = 'btn-retake';
+            retakeNowBtn.textContent = (isFail || isUndo) ? msg('btnRetake') : '🔄';
+            retakeNowBtn.title = msg('titleRetake', [paddedNo, log.fileName]);
+            retakeNowBtn.onclick = async () => {
+                if (isSuccess && !confirm(msg('confirmRetake', [paddedNo]))) {
+                    return;
+                }
+                chrome.runtime.sendMessage({
+                    type: 'SPOT_RECAPTURE_NOW',
+                    count: log.count,
+                    fileName: log.fileName,
+                    oldFileId: isSuccess ? log.fileId : null
+                }, (response) => {
+                    if (response && !response.success && response.error) {
+                        alert(response.error);
+                    }
+                });
+            };
+            actionsRow.appendChild(retakeNowBtn);
+
+            // 2. 失敗または取り消し済みの項目には、ページを戻ってからショートカットで撮れる「予約」ボタンも表示
+            if (isFail || isUndo) {
+                const reserveBtn = document.createElement('button');
+                reserveBtn.className = 'btn-reserve';
+                reserveBtn.textContent = msg('btnReserve');
+                reserveBtn.title = msg('titleReserve', [paddedNo]);
+                reserveBtn.onclick = () => {
+                    chrome.runtime.sendMessage({
+                        type: 'SET_SPOT_TARGET',
+                        target: {
+                            count: log.count,
+                            fileName: log.fileName,
+                            oldFileId: null
+                        }
+                    }, () => {
+                        window.close(); // 目的のページに戻ってすぐ撮影できるようポップアップを閉じる
+                    });
+                };
+                actionsRow.appendChild(reserveBtn);
+            }
+        }
 
         // ゴミ箱ボタン (fileId があり、未削除の場合のみ表示)
         if (log.fileId && isSuccess) {
             const trashBtn = document.createElement('button');
             trashBtn.className = 'btn-trash';
-            trashBtn.innerHTML = '🗑️'; // ゴミ箱アイコン
-            trashBtn.title = 'Delete from Drive';
+            trashBtn.textContent = '🗑️';
+            trashBtn.title = msg('titleTrash');
             trashBtn.onclick = async () => {
-                if (confirm(`No.${log.count} をGoogleドライブのゴミ箱に移動しますか？`)) {
+                if (confirm(msg('confirmTrash', [paddedNo]))) {
                     chrome.runtime.sendMessage({
                         type: 'DELETE_FILE',
                         fileId: log.fileId,
                         count: log.count
                     }, (response) => {
                         if (response && !response.success) {
-                            alert('削除に失敗しました: ' + response.error);
-                        } else {
-                            // 削除成功時はリスナーで自動リロードされる
+                            alert(msg('alertTrashFailed') + response.error);
                         }
                     });
                 }
             };
-            item.appendChild(trashBtn);
+            actionsRow.appendChild(trashBtn);
+        }
+
+        if (actionsRow.children.length > 0) {
+            actionsWrap.appendChild(actionsRow);
+            item.appendChild(actionsWrap);
         }
 
         container.appendChild(item);
@@ -223,9 +418,8 @@ async function loadLogs() {
 
 // ストレージの変化を監視してログを自動更新
 chrome.storage.onChanged.addListener((changes, namespace) => {
-    if (namespace === 'local' && changes.appLogs) {
-        loadLogs();
-    }
+    if (namespace !== 'local') return;
+    if (changes.appLogs || changes.spotRecaptureTarget) loadLogs();
 });
 
 // Backgroundからの完了通知を受け取る

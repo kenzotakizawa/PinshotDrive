@@ -98,6 +98,57 @@ input[type="text"] {
     font-size: 1.1em;
 }
 
+.key-preset-container,
+.custom-key-container {
+    margin-top: 15px;
+}
+
+.key-preset-btn {
+    background-color: #f1f3f4;
+    color: #3c4043;
+    border: 1px solid #dadce0;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 0.9em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.key-preset-btn:hover {
+    background-color: #e8eaed;
+}
+
+.key-preset-btn.selected {
+    background-color: #4285F4;
+    color: #ffffff;
+    border-color: #4285F4;
+}
+
+#slide-custom-key-input {
+    max-width: 360px;
+    cursor: pointer;
+    background-color: #fafafa;
+}
+
+#slide-custom-key-input:focus {
+    outline: none;
+    border-color: #4285F4;
+    background-color: #e8f0fe;
+}
+
+.current-key-badge {
+    display: inline-block;
+    background-color: #e8f0fe;
+    color: #1967d2;
+    border: 1px solid #d2e3fc;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 1.05em;
+    margin-left: 6px;
+}
+
 /* Buttons */
 button#save {
     padding: 12px 30px;

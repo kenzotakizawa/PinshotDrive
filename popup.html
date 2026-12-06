@@ -8,13 +8,14 @@
 </head>
 
 <body>
-    <h3 data-i18n="appName">PinshotDrive</h3>
+    <h3>📸 PinshotDrive</h3>
 
     <div id="auth-section" class="auth-container">
         <div class="auth-loading" data-i18n="authLoading">認証状態を確認中...</div>
     </div>
 
     <button id="select-area" class="btn-primary" style="margin-top: 5px;" data-i18n="btnSelectArea">📷 範囲を選択する</button>
+    <button id="toggle-slide-mode" class="btn-slide-mode" data-i18n="btnSlideModeOff">🎥 スライド連動: OFF (開始)</button>
 
 
 
@@ -24,7 +25,11 @@
         <a id="open-help" href="#" class="help-link" data-i18n="helpLink">使い方 (?)</a>
     </div>
     <hr class="log-separator">
-    <div class="log-title" data-i18n="logTitle">最近の履歴</div>
+    <div id="spot-target-banner" class="spot-banner" style="display: none;"></div>
+    <div class="log-header">
+        <div class="log-title" data-i18n="logTitle">最近の履歴</div>
+        <button id="clear-logs" class="btn-clear-logs" data-i18n="btnClearLogs">履歴をクリア</button>
+    </div>
     <div id="log-container">
         <div class="log-empty" data-i18n="logEmpty">履歴はありません</div>
     </div>
