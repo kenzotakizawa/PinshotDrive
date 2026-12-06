@@ -319,5 +319,32 @@
     },
     "alertRangeSetNoShortcut": {
         "message": "【PinshotDrive】範囲を設定しました。\n撮影ショートカットが未設定です。chrome://extensions/shortcuts で設定してください。"
+    },
+    "btnBuildPdf": {
+        "message": "📄 履歴の画像を1つのPDFにまとめる"
+    },
+    "pdfRunning": {
+        "message": "PDFを作成中… 画像 $1 / $2 枚目"
+    },
+    "pdfUploading": {
+        "message": "PDFをGoogleドライブに保存中…"
+    },
+    "pdfDone": {
+        "message": "✅ $1 ページのPDFを保存しました"
+    },
+    "pdfFailed": {
+        "message": "⚠️ PDFを作れませんでした: "
+    },
+    "pdfSkipped": {
+        "message": "読み込めなかったため除外: No.$1"
+    },
+    "pdfNoImages": {
+        "message": "まとめられる画像がありません（履歴に「成功」の画像がありません）。"
+    },
+    "pdfBusy": {
+        "message": "PDFを作成中です。終わるまでお待ちください。"
+    },
+    "pdfInterrupted": {
+        "message": "作成が途中で止まりました。もう一度お試しください。"
     }
 }

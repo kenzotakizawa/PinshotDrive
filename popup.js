@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     checkAuthStatus();
     checkSlideModeStatus();
     loadLogs(); // 初回表示
+    loadPdfState();
 });
 
 // 認証チェック関数
@@ -416,11 +417,69 @@ async function loadLogs() {
     });
 }
 
-// ストレージの変化を監視してログを自動更新
+// ストレージの変化を監視してログ・PDFの状態を自動更新
 chrome.storage.onChanged.addListener((changes, namespace) => {
     if (namespace !== 'local') return;
     if (changes.appLogs || changes.spotRecaptureTarget) loadLogs();
+    if (changes.pdfBuild) renderPdfState(changes.pdfBuild.newValue);
 });
+
+// ---------- PDFにまとめる ----------
+
+document.getElementById('build-pdf').addEventListener('click', () => {
+    chrome.runtime.sendMessage({ type: 'BUILD_PDF' }, (res) => {
+        if (chrome.runtime.lastError || !res) return;
+        if (!res.started && res.reason === 'busy') {
+            alert(msg('pdfBusy'));
+        }
+    });
+});
+
+async function loadPdfState() {
+    const { pdfBuild } = await chrome.storage.local.get(['pdfBuild']);
+    renderPdfState(pdfBuild);
+}
+
+function renderPdfState(state) {
+    const btn = document.getElementById('build-pdf');
+    const box = document.getElementById('pdf-status');
+    box.textContent = '';
+    box.className = 'pdf-status';
+
+    const running = state && (state.state === 'running' || state.state === 'uploading');
+    btn.disabled = !!running;
+
+    if (!state) {
+        box.style.display = 'none';
+        return;
+    }
+    box.style.display = 'block';
+
+    if (state.state === 'running') {
+        box.textContent = msg('pdfRunning', [String(state.done + 1), String(state.total)]);
+    } else if (state.state === 'uploading') {
+        box.textContent = msg('pdfUploading');
+    } else if (state.state === 'error') {
+        box.classList.add('pdf-status-error');
+        box.textContent = msg('pdfFailed') + (state.error || '');
+    } else if (state.state === 'done') {
+        box.classList.add('pdf-status-done');
+        const head = el('div', null, msg('pdfDone', [String(state.pages)]));
+        box.appendChild(head);
+        if (state.link && isSafeDriveLink(state.link)) {
+            const a = el('a', 'log-link', `📄 ${state.fileName} ↗`);
+            a.href = state.link;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            box.appendChild(a);
+        } else {
+            box.appendChild(el('span', 'log-filename-text', state.fileName));
+        }
+        if (state.skipped && state.skipped.length) {
+            box.appendChild(el('div', 'log-error-detail', msg('pdfSkipped', [state.skipped.join(', ')])));
+        }
+    }
+}
 
 // Backgroundからの完了通知を受け取る
 chrome.runtime.onMessage.addListener((message) => {

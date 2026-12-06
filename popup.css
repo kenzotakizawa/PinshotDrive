@@ -382,3 +382,47 @@ button {
     background-color: #fce8e6;
     border-color: #f5c2c7;
 }
+
+.pdf-section {
+    margin-bottom: 6px;
+}
+
+.btn-pdf {
+    width: 100%;
+    margin: 0 0 4px 0;
+    padding: 6px;
+    font-size: 12px;
+    background-color: #ffffff;
+    color: #1a73e8;
+    border: 1px solid #1a73e8;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-pdf:hover:not(:disabled) {
+    background-color: #e8f0fe;
+}
+
+.btn-pdf:disabled {
+    color: #9aa0a6;
+    border-color: #dadce0;
+    cursor: default;
+}
+
+.pdf-status {
+    font-size: 11px;
+    color: #5f6368;
+    text-align: left;
+    padding: 4px 6px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    word-break: break-all;
+}
+
+.pdf-status-done {
+    color: #188038;
+}
+
+.pdf-status-error {
+    color: #d93025;
+}

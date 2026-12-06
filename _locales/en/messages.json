@@ -319,5 +319,32 @@
     },
     "alertRangeSetNoShortcut": {
         "message": "[PinshotDrive] Capture area set.\nNo capture shortcut is set. Set one at chrome://extensions/shortcuts."
+    },
+    "btnBuildPdf": {
+        "message": "📄 Combine history images into one PDF"
+    },
+    "pdfRunning": {
+        "message": "Building PDF… image $1 of $2"
+    },
+    "pdfUploading": {
+        "message": "Saving PDF to Google Drive…"
+    },
+    "pdfDone": {
+        "message": "✅ Saved a $1-page PDF"
+    },
+    "pdfFailed": {
+        "message": "⚠️ Couldn't create PDF: "
+    },
+    "pdfSkipped": {
+        "message": "Left out (couldn't be loaded): No.$1"
+    },
+    "pdfNoImages": {
+        "message": "No images to combine (no successful captures in history)."
+    },
+    "pdfBusy": {
+        "message": "A PDF is already being created. Please wait."
+    },
+    "pdfInterrupted": {
+        "message": "PDF creation stopped partway. Please try again."
     }
 }

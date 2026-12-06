@@ -1,3 +1,5 @@
+importScripts('pdf_builder.js');
+
 const APP_FOLDER_NAME = "PinshotDrive";
 const MAX_LOGS = 300; // 長いスライドでも古い番号を撮り直せるよう多めに保持
 
@@ -84,6 +86,13 @@ chrome.runtime.onInstalled.addListener((details) => {
 });
 
 chrome.runtime.onStartup.addListener(initCount);
+
+// Service Worker が PDF 作成の途中で止まった場合、「作成中」のまま残らないようにする
+chrome.storage.local.get(['pdfBuild'], ({ pdfBuild }) => {
+  if (pdfBuild && (pdfBuild.state === 'running' || pdfBuild.state === 'uploading')) {
+    chrome.storage.local.set({ pdfBuild: { state: 'error', error: chrome.i18n.getMessage('pdfInterrupted') } });
+  }
+});
 
 function updateBadge(count) {
   chrome.action.setBadgeText({ text: count.toString() });
@@ -370,6 +379,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
 
+  // 履歴の「成功」した画像を番号順に1つのPDFにまとめ、ドライブに保存する
+  if (message.type === 'BUILD_PDF') {
+    if (isBuildingPdf) {
+      sendResponse({ started: false, reason: 'busy' });
+      return false;
+    }
+    buildPdfFromLogs().catch((e) => console.error('PDF build failed:', e));
+    sendResponse({ started: true });
+    return false;
+  }
+
   if (message.type === 'UNDO_UPLOAD') {
     performUndo().then(() => {
       sendResponse({ success: true });
@@ -387,6 +407,93 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 });
+
+let isBuildingPdf = false;
+
+function isSuccessLog(log) {
+  return log.status === '成功' || log.status === 'Success' || log.status === chrome.i18n.getMessage('statusSuccess');
+}
+
+// 進み具合はポップアップが storage を見て表示する
+function setPdfState(state) {
+  return chrome.storage.local.set({ pdfBuild: { ...state, time: new Date().toLocaleString() } });
+}
+
+async function downloadDriveFile(fileId) {
+  const token = await getAuthToken();
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`, {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  if (!res.ok) {
+    const err = new Error(`${res.status} ${await res.text()}`);
+    err.status = res.status;
+    throw err;
+  }
+  return await res.blob();
+}
+
+async function buildPdfFromLogs() {
+  isBuildingPdf = true;
+  processingCounter++;
+  startHeartbeat();
+  try {
+    const { appLogs } = await chrome.storage.local.get(['appLogs']);
+    const targets = (appLogs || [])
+      .filter(log => isSuccessLog(log) && log.fileId)
+      .sort((a, b) => a.count - b.count);
+
+    if (targets.length === 0) {
+      await setPdfState({ state: 'error', error: chrome.i18n.getMessage('pdfNoImages') });
+      return;
+    }
+
+    const images = [];
+    const skipped = [];
+    for (let i = 0; i < targets.length; i++) {
+      await setPdfState({ state: 'running', done: i, total: targets.length });
+      try {
+        const blob = await downloadDriveFile(targets[i].fileId);
+        images.push(await PdfBuilder.encodeImage(blob));
+      } catch (e) {
+        // ドライブで削除済みなどの画像は飛ばして続ける
+        console.warn(`PDF: No.${targets[i].count} skipped`, e);
+        skipped.push(String(targets[i].count).padStart(3, '0'));
+      }
+    }
+
+    if (images.length === 0) {
+      await setPdfState({ state: 'error', error: chrome.i18n.getMessage('pdfNoImages') });
+      return;
+    }
+
+    await setPdfState({ state: 'uploading', done: targets.length, total: targets.length });
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const now = new Date();
+    const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    const first = String(targets[0].count).padStart(3, '0');
+    const last = String(targets[targets.length - 1].count).padStart(3, '0');
+    const fileName = `PinshotDrive_${stamp}_No${first}-${last}.pdf`;
+
+    const pdfBlob = PdfBuilder.build(images);
+    const uploaded = await uploadToAppFolder(pdfBlob, fileName);
+
+    await setPdfState({
+      state: 'done',
+      fileName,
+      link: uploaded.webViewLink || null,
+      pages: images.length,
+      skipped
+    });
+  } catch (e) {
+    const authError = e.message && (e.message.includes('401') || e.message.includes('token') || e.message.includes('Authorization'));
+    await setPdfState({ state: 'error', error: authError ? chrome.i18n.getMessage('alertAuthError') : (e.message || 'PDF failed').slice(0, 200) });
+  } finally {
+    isBuildingPdf = false;
+    processingCounter--;
+    if (processingCounter <= 0) stopHeartbeat();
+  }
+}
 
 async function deleteFile(fileId, count) {
   if (!fileId) throw new Error("File ID is missing");
