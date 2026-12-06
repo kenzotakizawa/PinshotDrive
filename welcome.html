@@ -3,43 +3,280 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>PinshotDriveへようこそ！</title>
+    <title>PinshotDrive の使い方</title>
     <link rel="stylesheet" href="welcome.css">
 </head>
 
 <body>
     <div class="container">
-        <h1>📸 PinshotDrive へようこそ</h1>
-        <p>インストールありがとうございます！<br>PinshotDriveは、決まった範囲を爆速で記録し、Googleドライブへ自動保存するツールです。</p>
+        <h1>📸 PinshotDrive の使い方</h1>
+        <p>PinshotDrive は、画面の決まった範囲をワンキーで撮影し、Googleドライブへ自動で保存する拡張機能です。<br>
+            スライドの記録、テストの証跡、定点観測など「同じ場所を何枚も撮りたい」ときに使えます。</p>
 
-        <h2>🚀 クイックスタートガイド</h2>
+        <nav class="toc">
+            <div class="toc-title">目次</div>
+            <ol>
+                <li><a href="#quickstart">はじめに（4ステップ）</a></li>
+                <li><a href="#slide">スライド連動モード</a></li>
+                <li><a href="#retake">撮り直し・削除・取り消し</a></li>
+                <li><a href="#pdf">PDFにまとめる</a></li>
+                <li><a href="#settings">設定（ファイル名・キー）</a></li>
+                <li><a href="#status">履歴の見方</a></li>
+                <li><a href="#faq">よくある質問</a></li>
+            </ol>
+        </nav>
 
+        <!-- ========== 1. はじめに ========== -->
+        <h2 id="quickstart">🚀 はじめに（4ステップ）</h2>
+
+        <div class="tip-box">
+            <strong>💡 最初に：</strong>Chrome 右上のパズルピース（🧩）から PinshotDrive の📌を押して、ツールバーに固定しておくと便利です。
+        </div>
+
+        <div class="with-figure">
+            <figure class="figure-popup">
+                <img src="images/guide/popup.png" alt="ポップアップの画面" loading="lazy">
+                <figcaption>ポップアップ（アイコンをクリックすると開きます）</figcaption>
+            </figure>
+            <div>
         <div class="step">
-            <div class="step-title"><span class="step-badge">1</span>Googleアカウントと連携</div>
-            <p>拡張機能のアイコンをクリックし、ポップアップ内の<strong>「Googleと連携する」</strong>ボタンを押して認証を許可してください。</p>
+            <div class="step-title"><span class="step-badge">1</span>Googleアカウントと連携する</div>
+            <p>拡張機能のアイコンをクリックし、ポップアップの<strong>「Googleと連携する」</strong>を押して許可します。</p>
+            <p class="note">※ アクセスするのは、この拡張機能が作ったファイルだけです（ドライブ内のほかのファイルは見えません）。</p>
         </div>
 
         <div class="step">
-            <div class="step-title"><span class="step-badge">2</span>範囲を決める</div>
-            <p><strong>「📷 範囲を選択する」</strong>ボタンを押し、画面上で記録したいエリアをドラッグして囲みます。</p>
+            <div class="step-title"><span class="step-badge">2</span>撮影する範囲を決める</div>
+            <p>撮りたいページを開き、ポップアップの<strong>「📷 範囲を選択する」</strong>を押します。画面が暗くなったら、撮りたい場所をドラッグで囲んでください。</p>
+            <ul>
+                <li>やめるときは <span class="key">Esc</span>。</li>
+                <li>範囲は、ページを変えても同じ画面上の位置が使われます。<strong>ブラウザのウィンドウの大きさや拡大率を変えると位置がずれる</strong>ので、そのときは選び直してください。</li>
+            </ul>
+            <figure>
+                <img src="images/guide/select_area.png" alt="範囲を選択している画面" loading="lazy">
+                <figcaption>ドラッグで囲んだ部分（点線の枠）が撮影範囲になります</figcaption>
+            </figure>
         </div>
 
         <div class="step">
             <div class="step-title"><span class="step-badge">3</span>撮影する</div>
-            <p>ショートカットキーを押すと撮影されます。</p>
-            <p>Windows: <span class="key">Ctrl</span> + <span class="key">Shift</span> + <span class="key">S</span></p>
-            <p>Mac: <span class="key">Cmd</span> + <span class="key">Shift</span> + <span class="key">S</span></p>
+            <p>ショートカットキーを押すと、選んだ範囲が撮影され、ドライブの <code>PinshotDrive</code> フォルダに保存されます。</p>
+            <p>Windows：<span class="key">Ctrl</span> + <span class="key">Shift</span> + <span class="key">S</span>
+                　Mac：<span class="key">Command</span> + <span class="key">Shift</span> + <span class="key">S</span></p>
+            <p class="note">※ ほかの拡張機能とキーが重なっている場合は、未設定になることがあります。範囲を選んだ直後の案内に、実際のキーが表示されます。変更方法は<a href="#settings">設定</a>を参照してください。</p>
         </div>
 
         <div class="step">
-            <div class="step-title"><span class="step-badge">4</span>直前の撮影を取り消す (Undo)</div>
-            <p>間違えて撮影した場合、以下のショートカットで直前の1枚をGoogleドライブのゴミ箱に移動できます。</p>
-            <p>Windows/Mac: <span class="key">Alt</span> + <span class="key">Z</span></p>
-            <p class="note">※直近の1枚のみ取り消せます。連続して戻すことはできません。</p>
+            <div class="step-title"><span class="step-badge">4</span>保存を確認する</div>
+            <p>アイコンの数字（バッジ）が撮影した枚数です。ポップアップの<strong>履歴</strong>からファイル名をクリックすると、ドライブで画像が開きます。</p>
+            <p class="note">※ アップロードは裏で順番に行われるので、続けて撮影してもかまいません。</p>
+        </div>
+            </div>
         </div>
 
-        <h2>📊 ステータスガイド</h2>
-        <p>ポップアップの履歴ログに表示されるステータスの意味です。</p>
+        <!-- ========== 2. スライド連動 ========== -->
+        <h2 id="slide">🎥 スライド連動モード</h2>
+        <p>スライドをめくるキー（→ など）を押すだけで、<strong>ページを進めて、新しいページを自動で撮影</strong>します。ショートカットを毎回押す必要はありません。</p>
+
+        <h3>使い方</h3>
+        <div class="step">
+            <div class="step-title"><span class="step-badge">1</span>準備</div>
+            <p>先に<a href="#quickstart">範囲を選んで</a>おきます。スライドは<strong>1枚目を表示した状態</strong>（プレゼン表示にするならその後）にしておきます。</p>
+        </div>
+        <div class="step">
+            <div class="step-title"><span class="step-badge">2</span>開始</div>
+            <p>ポップアップの<strong>「🎥 スライド連動: OFF (開始)」</strong>を押します。画面右上に黒いバッジが出て、<strong>今表示しているページが1枚目として撮影</strong>されます。</p>
+            <figure>
+                <img src="images/guide/slide_mode.png" alt="スライド連動モード中の画面" loading="lazy">
+                <figcaption>スライド連動中は画面右上にバッジが出ます（バッジは撮影される画像には写りません）</figcaption>
+            </figure>
+        </div>
+        <div class="step">
+            <div class="step-title"><span class="step-badge">3</span>ページを送る</div>
+            <p><span class="key">→</span>（設定したキー）を押すと、ページが進み、表示が落ち着いたところ（約0.7秒後）で撮影されます。</p>
+            <p>撮らずに進めたいページは <span class="key">Shift</span> + <span class="key">→</span> で送ります。</p>
+        </div>
+        <div class="step">
+            <div class="step-title"><span class="step-badge">4</span>一時停止・終了</div>
+            <p>バッジの<strong>「一時停止」</strong>を押すと、ページを送っても撮影しません（前のページに戻って確認したいときなど）。<strong>「再開」</strong>で元に戻ります。</p>
+            <p>終わったらバッジの<strong>「停止」</strong>か、ポップアップのボタンで止めます。ページを再読み込みしたときも止まります。</p>
+        </div>
+
+        <h3>バッジの表示</h3>
+        <div class="badge-gallery">
+            <figure>
+                <img src="images/guide/badge_captured.png" alt="撮影しましたの表示" loading="lazy">
+                <figcaption>撮影できたとき</figcaption>
+            </figure>
+            <figure>
+                <img src="images/guide/badge_missed.png" alt="撮り逃しの表示" loading="lazy">
+                <figcaption>速く送りすぎたとき</figcaption>
+            </figure>
+            <figure>
+                <img src="images/guide/badge_paused.png" alt="一時停止中の表示" loading="lazy">
+                <figcaption>一時停止中</figcaption>
+            </figure>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>表示</th>
+                    <th>意味</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>📸 No.005 を撮影しました</td>
+                    <td>撮影できました。アップロードは裏で続きます。</td>
+                </tr>
+                <tr>
+                    <td>⚠️ 速すぎて N ページ撮り逃しました</td>
+                    <td>撮影の前に次のページへ進んだため、間のページが撮れていません。戻って<a href="#retake">撮り直し</a>てください。</td>
+                </tr>
+                <tr>
+                    <td>画面が変わっていないため撮影しませんでした</td>
+                    <td>最後のページでキーを押したときなど。同じ画像を二重に保存しないようにしています。</td>
+                </tr>
+                <tr>
+                    <td>⏭️ このページは撮らずに進みました</td>
+                    <td><span class="key">Shift</span> + キーで送りました。</td>
+                </tr>
+                <tr>
+                    <td>⚠️ 撮影範囲が未設定です</td>
+                    <td>先に「📷 範囲を選択する」で範囲を決めてください。</td>
+                </tr>
+                <tr>
+                    <td>⚠️ 撮影に失敗しました</td>
+                    <td>このページは撮影できませんでした。下の「うまくいかないとき」を確認してください。</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="warning-box">
+            <div class="warning-title">⚠️ うまくいかないとき</div>
+            <ul>
+                <li><strong>切り替え途中の画面が撮れる</strong>：切り替えアニメーションが長いスライドです。アニメーションをオフにするか、ゆっくり送ってください。</li>
+                <li><strong>撮り逃しが出る</strong>：1ページごとに、バッジに「撮影しました」が出てから次へ進めてください。</li>
+                <li><strong>キーを押してもページが進まない／撮影されない</strong>：入力欄にカーソルがあると反応しません。スライドの上を一度クリックしてから押してください。それでも駄目なら、<a href="#settings">設定</a>でページ送りキーをそのスライドで使うキーに変えてください。</li>
+                <li><strong>Shift + → でページが進まない</strong>：スライドによっては Shift 付きのキーを受け付けません。その場合はバッジの「一時停止」を使ってください。</li>
+                <li><strong>Chrome で直接開いた PDF</strong>（PDF ビューア）では使えません。Googleドライブのプレビューなど、Webページとして表示できるものを使ってください。</li>
+                <li>スライド連動中は、<a href="#retake">撮り直しの予約</a>は使われません（常に次の番号で撮ります）。</li>
+            </ul>
+        </div>
+
+        <!-- ========== 3. 撮り直し ========== -->
+        <h2 id="retake">🔄 撮り直し・削除・取り消し</h2>
+        <p>ポップアップの履歴の右側にあるボタンで操作します。どれも<strong>ファイル名と並び順はそのまま</strong>で、番号の抜けを埋められます。</p>
+            <figure class="figure-narrow">
+                <img src="images/guide/retake.png" alt="履歴の操作ボタンと撮り直し予約の案内" loading="lazy">
+                <figcaption>上：🎯 予約中の案内　下：成功した行（🔄・🗑️）と失敗した行（📷 再撮影・🎯 予約）</figcaption>
+            </figure>
+        <table>
+            <thead>
+                <tr>
+                    <th>ボタン</th>
+                    <th>できること</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>🔄</strong>（成功した行）</td>
+                    <td>今表示している画面を、その番号として撮り直します。古い画像はドライブのゴミ箱へ移ります。</td>
+                </tr>
+                <tr>
+                    <td><strong>📷 再撮影</strong>（失敗・取り消し済の行）</td>
+                    <td>今表示している画面を、その番号として撮影します。</td>
+                </tr>
+                <tr>
+                    <td><strong>🎯 予約</strong>（失敗・取り消し済の行）</td>
+                    <td>次のショートカット撮影を、その番号として撮ります。ポップアップが閉じるので、撮りたいページに戻ってからショートカットを押してください。予約中は履歴の上に 🎯 の案内が出て、「解除」で取り消せます。</td>
+                </tr>
+                <tr>
+                    <td><strong>🗑️</strong>（成功した行）</td>
+                    <td>その画像をドライブのゴミ箱へ移します。</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>直前の撮影を取り消す（Undo）</h3>
+        <p>最後にアップロードした1枚を、ショートカットでドライブのゴミ箱へ移します。</p>
+        <p>Windows：<span class="key">Alt</span> + <span class="key">Z</span>　Mac：<span class="key">Option</span> + <span class="key">Z</span></p>
+        <p class="note">※ 取り消せるのは直前の1枚だけです。それが最新の番号だった場合は、次の撮影でその番号が使い直されます。</p>
+
+        <!-- ========== 4. PDF ========== -->
+        <h2 id="pdf">📄 PDFにまとめる</h2>
+        <p>ポップアップの<strong>「📄 履歴の画像を1つのPDFにまとめる」</strong>を押すと、履歴で<strong>「成功」になっている画像を番号順に</strong>1つのPDFにまとめ、ドライブの <code>PinshotDrive</code> フォルダに保存します。</p>
+            <figure class="figure-narrow">
+                <img src="images/guide/pdf.png" alt="PDFにまとめるボタンと完了表示" loading="lazy">
+                <figcaption>できあがると、ボタンの下にドライブで開けるリンクが出ます</figcaption>
+            </figure>
+        <ul>
+            <li>ファイル名は <code>PinshotDrive_20261206_153000_No001-030.pdf</code> のように、作った日時と番号の範囲が入ります。</li>
+            <li>作成中はボタンの下に「画像 3 / 30 枚目」と進み具合が出ます。<strong>ポップアップを閉じても作成は続きます。</strong></li>
+            <li>できあがると、ボタンの下にドライブで開けるリンクが出ます。</li>
+            <li>画像は画質を落とさずに入れるので、高解像度の画面だとファイルが大きくなります（数十MBになることがあります）。</li>
+            <li>ドライブで削除済みなど、読み込めなかった画像は除いてまとめ、除いた番号を表示します。</li>
+        </ul>
+        <div class="tip-box">
+            <strong>💡 まとめる範囲を変えたいとき：</strong>PDFに入るのは履歴に残っている画像だけです。前の資料が混ざる場合は、新しい資料を撮る前に「履歴をクリア」と「撮影番号を 0 に戻す」をしておくと、その資料だけをまとめられます。（どちらもドライブのファイルは消えません）
+        </div>
+
+        <!-- ========== 5. 設定 ========== -->
+        <h2 id="settings">⚙ 設定</h2>
+        <p>ポップアップの<strong>「⚙ 設定」</strong>から開きます。</p>
+            <figure>
+                <img src="images/guide/options.png" alt="設定画面" loading="lazy">
+                <figcaption>設定画面（ファイル名の形式と、スライド連動のページ送りキー）</figcaption>
+            </figure>
+
+        <h3>ファイル名の形式</h3>
+        <p>次の変数を組み合わせて、保存するファイル名を決められます。拡張子 <code>.png</code> は自動で付きます。変更したら「保存」を押してください。</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>変数</th>
+                    <th>入る内容</th>
+                    <th>例</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>{count}</code></td>
+                    <td>撮影番号（3桁）</td>
+                    <td>005</td>
+                </tr>
+                <tr>
+                    <td><code>{year}</code> <code>{month}</code> <code>{day}</code></td>
+                    <td>撮影した日付</td>
+                    <td>2026 / 12 / 06</td>
+                </tr>
+                <tr>
+                    <td><code>{hour}</code> <code>{minute}</code> <code>{second}</code></td>
+                    <td>撮影した時刻</td>
+                    <td>15 / 30 / 00</td>
+                </tr>
+                <tr>
+                    <td><code>{title}</code></td>
+                    <td>ページのタイトル</td>
+                    <td>第3回 定例会議</td>
+                </tr>
+                <tr>
+                    <td><code>{url}</code></td>
+                    <td>サイトのドメイン</td>
+                    <td>docs.google.com</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="note">※ 初期設定は <code>{count}_{year}{month}{day}_{hour}{minute}{second}</code> です。並び順を保つため、先頭に <code>{count}</code> を入れておくのがおすすめです。</p>
+
+        <h3>スライド連動のページ送りキー</h3>
+        <p>→ ← ↓ ↑ Space PageDown PageUp Enter から選ぶか、入力欄をクリックして好きなキーを1回押して登録します。選んだ時点で保存されます。</p>
+
+        <h3>ショートカットキーの変更</h3>
+        <p>設定画面の「ショートカット設定を開く」（または <code>chrome://extensions/shortcuts</code>）から、撮影と取り消しのキーを変更できます。</p>
+
+        <!-- ========== 6. 履歴 ========== -->
+        <h2 id="status">📊 履歴の見方</h2>
         <table>
             <thead>
                 <tr>
@@ -49,68 +286,70 @@
             </thead>
             <tbody>
                 <tr>
-                    <td><strong>待機中</strong></td>
-                    <td>撮影キューに入り、処理開始を待っています。</td>
-                </tr>
-                <tr>
-                    <td><strong>撮影中</strong></td>
-                    <td>画面のキャプチャを取得しています。</td>
-                </tr>
-                <tr>
-                    <td><strong>加工中</strong></td>
-                    <td>指定された範囲（座標）に合わせて画像を切り抜いています。</td>
-                </tr>
-                <tr>
-                    <td><strong>送信中</strong></td>
-                    <td>Googleドライブへアップロードしています。</td>
+                    <td><strong>処理中...</strong></td>
+                    <td>撮影した画像を切り抜いて、ドライブへ送っている途中です。</td>
                 </tr>
                 <tr>
                     <td><strong>成功</strong></td>
-                    <td>完了しました。ログをクリックするとドライブのプレビューが開きます。</td>
+                    <td>保存できました。ファイル名をクリックするとドライブで開きます。</td>
                 </tr>
                 <tr>
                     <td><strong>失敗</strong></td>
-                    <td>何らかのエラーが発生しました（通信切れなど）。ファイルは保存されていません。</td>
+                    <td>保存できませんでした。下に理由が表示されます。「📷 再撮影」か「🎯 予約」で撮り直せます。</td>
                 </tr>
                 <tr>
                     <td><strong>取り消し済</strong></td>
-                    <td>「Undo (Alt+Z)」によってゴミ箱へ移動されたファイルです。</td>
+                    <td>Undo や 🗑️ でドライブのゴミ箱へ移したものです。</td>
                 </tr>
             </tbody>
         </table>
+        <ul>
+            <li>履歴は新しい番号が上に並び、直近300件まで残ります。</li>
+            <li><strong>「履歴をクリア」</strong>：ポップアップの履歴の表示だけを消します。ドライブのファイルは残ります。</li>
+            <li><strong>「撮影番号を 0 に戻す」</strong>：次の撮影を No.001 から始めます。ドライブのファイルや撮影範囲は変わりません。</li>
+        </ul>
 
-
-
-
-        <div class="faq-section">
-            <h2>❓ よくある質問とエラー</h2>
+        <!-- ========== 7. FAQ ========== -->
+        <div class="faq-section" id="faq">
+            <h2>❓ よくある質問</h2>
 
             <div class="faq-item">
-                <div class="faq-q">Q. 「認証エラー」と表示される</div>
-                <div class="faq-a">A. Googleの認証トークンが期限切れになっている可能性があります。ポップアップを開き、再度「連携する」ボタンを押してください。</div>
+                <div class="faq-q">Q. 保存した画像はどこにありますか？</div>
+                <div class="faq-a">A. Googleドライブの「マイドライブ」にある <code>PinshotDrive</code> フォルダです。このフォルダを削除した場合は、ゴミ箱から元に戻すか、ポップアップで「連携を解除する」→「Googleと連携する」とすると新しいフォルダが作られます。</div>
             </div>
 
             <div class="faq-item">
-                <div class="faq-q">Q. 「範囲未設定」と表示される</div>
-                <div class="faq-a">A. まだ撮影範囲が決まっていません。アイコンをクリックして「📷 範囲を選択する」から設定してください。</div>
+                <div class="faq-q">Q. 撮影した画像の位置がずれる</div>
+                <div class="faq-a">A. 範囲を選んだときと、ウィンドウの大きさやページの拡大率が変わっています。撮影するときの状態で「📷 範囲を選択する」からもう一度選んでください。</div>
             </div>
 
             <div class="faq-item">
-                <div class="faq-q">Q. 「Undo（取り消し）」は何度でもできますか？</div>
-                <div class="faq-a">A.
-                    いいえ、<strong>直前の1回のみ</strong>取り消せます。連続して何度も戻ることはできません。なお、取り消したファイルはGoogleドライブのゴミ箱に移動されます（完全削除ではありません）。
-                </div>
+                <div class="faq-q">Q. 「認証が切れています」と通知が出る</div>
+                <div class="faq-a">A. ポップアップを開き、「Googleと連携する」を押して連携し直してください。失敗した番号は履歴から撮り直せます。</div>
             </div>
 
             <div class="faq-item">
-                <div class="faq-q">Q. 画像がアップロードされていない（番号が飛んでいる）</div>
-                <div class="faq-a">A.
-                    通信エラーでアップロードに失敗した場合や、途中でファイルを削除（Undo含む）した場合、その番号は「欠番」となります。<strong>ファイル名の番号は自動で詰められません。</strong>
-                </div>
+                <div class="faq-q">Q. 「撮影範囲が未設定です」と出る</div>
+                <div class="faq-a">A. ポップアップの「📷 範囲を選択する」から範囲を決めてください。</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">Q. 撮影できないページがある</div>
+                <div class="faq-a">A. Chrome の設定画面（<code>chrome://</code> で始まるページ）、拡張機能のストア、Chrome で直接開いた PDF などは、Chrome の制限で撮影できません。</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">Q. 番号が飛んでいる</div>
+                <div class="faq-a">A. 失敗した撮影や、取り消し・削除したファイルの番号は欠番になり、自動では詰められません。履歴の「📷 再撮影」「🎯 予約」「🔄」で、その番号のまま撮り直せます。</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">Q. 別の Google アカウントに切り替えたい</div>
+                <div class="faq-a">A. ポップアップの「連携を解除する」を押してから、もう一度「Googleと連携する」で別のアカウントを選んでください。</div>
             </div>
         </div>
 
-        <a href="#" onclick="window.close()" class="btn">設定を始める</a>
+        <p class="closing">準備ができたら、ツールバーの PinshotDrive アイコンから始めましょう。</p>
     </div>
 </body>
 
